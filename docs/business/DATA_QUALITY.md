@@ -38,7 +38,7 @@ Last checked: **2026-10-06** (expert FK integrity pass)
 | Claims with all master FKs | partial | **536/536** |
 
 ### Fixes applied
-1. Cleaned dirty part_no on claim `0247-2026-SDLG-PFR` → `SLG-4110017423060`.
+1. Cleaned dirty `part_no` on an operational claim record (ID redacted) → `SLG-4110017423060`.
 2. Inserted 11 missing parts into `parts_master`.
 3. Backfilled `causing_part_id` from `causing_part_no` → `parts_master.part_no`.
 4. Backfilled `dealer_id` from `dealer_code` → `dealers.dealer_code`.

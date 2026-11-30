@@ -124,7 +124,7 @@
       },
       React.createElement(
         'span',
-        { style: { fontSize: 11, fontWeight: 700, color: '#64748b', letterSpacing: '0.04em', textTransform: 'uppercase' } },
+        { style: { fontSize: 11, fontWeight: 700, color: '#475569', letterSpacing: '0.04em', textTransform: 'uppercase' } },
         'Period'
       ),
       React.createElement(

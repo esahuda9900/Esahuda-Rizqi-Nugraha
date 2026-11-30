@@ -32,8 +32,8 @@ SELECT * FROM public.sdlg_lookup_unit(p_serial text, p_model text DEFAULT NULL);
 ### Examples
 
 ```sql
-SELECT * FROM public.sdlg_lookup_unit('VLGE613FKP0606489');
-SELECT * FROM public.sdlg_lookup_unit('0606489', 'E6138F');
+SELECT * FROM public.sdlg_lookup_unit('VLGE613F[SYNTH0001]');
+SELECT * FROM public.sdlg_lookup_unit('000001', 'E6138F');
 ```
 
 If `candidate_count > 1`, UI must force operator pick (do not auto-bind).

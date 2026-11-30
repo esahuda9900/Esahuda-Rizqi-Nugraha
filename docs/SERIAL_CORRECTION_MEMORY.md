@@ -15,12 +15,12 @@ Fixes learned during AX serial/chassis cleanup must **not** be rediscovered from
 | `suffix_unique_machine` | Reserved for future |
 | `wo_bound` | Reserved for future |
 
-Seeded maps (session 2026-09-29):
+Seeded map pattern examples (session 2026-09-29, fleet serial suffixes masked):
 
-- `VLGE916HCR0600371` → `VLGL916HCR0600371`
-- `VLGE621FKP610003` → `VLGE621FKP0610003`
-- `620372` → `VLGL956HAR0620372`
-- `VLGE621FEN0609597` → `VLGE621FLN0609597`
+- `VLGE916H[MASKED01]` → `VLGL916H[MASKED01]` (single plant-letter typo `E` → `L`)
+- `VLGE621F[MASK02]` → `VLGE621F0[MASK02]` (missing leading zero in serial body)
+- `[SHORT03]` → `VLGL956H[MASKED03]` (short 6-digit serial promoted to full chassis serial)
+- `VLGE621FE[MASKED04]` → `VLGE621FL[MASKED04]` (single-character serial code typo `E` → `L`)
 - plus `pattern_chassis_promote_short`
 
 ## Apply after every AX import

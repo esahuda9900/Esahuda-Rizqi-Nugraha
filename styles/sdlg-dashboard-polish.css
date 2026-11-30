@@ -24,22 +24,22 @@
   --sdlg-slate-800: #1e293b;
   --sdlg-slate-700: #334155;
   --sdlg-slate-600: #475569;
-  --sdlg-slate-500: #64748b;
-  --sdlg-slate-400: #94a3b8;
+  --sdlg-slate-500: #475569;
+  --sdlg-slate-400: #526075;
   --sdlg-slate-300: #cbd5e1;
   --sdlg-slate-200: #e2e8f0;
   --sdlg-slate-100: #f1f5f9;
   --sdlg-slate-50:  #f8fafc;
   --sdlg-white:     #ffffff;
 
-  /* Semantic */
-  --sdlg-success: #059669;
+  /* Semantic (WCAG 2.2 AA) */
+  --sdlg-success: #047857;
   --sdlg-success-bg: #ecfdf5;
   --sdlg-success-border: #a7f3d0;
-  --sdlg-warning: #d97706;
+  --sdlg-warning: #b45309;
   --sdlg-warning-bg: #fffbeb;
   --sdlg-warning-border: #fde68a;
-  --sdlg-danger: #dc2626;
+  --sdlg-danger: #b91c1c;
   --sdlg-danger-bg: #fef2f2;
   --sdlg-danger-border: #fecaca;
 
@@ -535,7 +535,7 @@ h1 {
 .card-pad,
 .app-shell .card,
 .app-shell .card-pad,
-[class*="-card"]:not(.login-card):not(.sdlg-fin-summary-card) {
+[class*="-card"]:not(.login-card):not(.sdlg-fin-summary-card):not(.sdlg-sla-gauge-card) {
   background: #ffffff !important;
   border: 1px solid rgba(226, 232, 240, 0.95) !important;
   border-radius: var(--sdlg-radius-lg) !important;
@@ -694,7 +694,7 @@ h1 {
 .overview-kpi__hint,
 .metric-hint {
   font-size: 11.5px !important;
-  color: var(--sdlg-slate-400) !important;
+  color: #475569 !important;
   margin-top: 2px !important;
 }
 
@@ -771,7 +771,7 @@ h1 {
   left: 12px !important;
   top: 50% !important;
   transform: translateY(-50%) !important;
-  color: var(--sdlg-slate-400) !important;
+  color: #475569 !important;
   pointer-events: none !important;
 }
 
@@ -782,7 +782,7 @@ h1 {
   transform: translateY(-50%) !important;
   background: transparent !important;
   border: none !important;
-  color: var(--sdlg-slate-400) !important;
+  color: #475569 !important;
   font-size: 18px !important;
   line-height: 1 !important;
   width: 24px !important;
@@ -1097,7 +1097,7 @@ button.secondary-btn {
   transform: translateY(-0.5px) !important;
 }
 
-button:disabled {
+button:disabled:not(.dq-summary-card) {
   opacity: 0.6 !important;
   cursor: not-allowed !important;
   transform: none !important;
@@ -1992,7 +1992,7 @@ div:has(> button[style*="background: #1e40af"]) button:not([style*="color: #fff"
 }
 
 .app-shell:not(:has(.login-screen)) .page.claim-detail-page > div[style*="linear-gradient(135deg,#0f172a,#1e3a5f)"] div[style*="text-align: right"] div:last-child {
-  color: #94a3b8 !important;
+  color: #cbd5e1 !important;
   font-size: 11px !important;
   font-weight: 700 !important;
   text-transform: uppercase !important;
@@ -2052,12 +2052,12 @@ div:has(> button[style*="background: #1e40af"]) button:not([style*="color: #fff"
 }
 
 .app-shell:not(:has(.login-screen)) .page.claim-detail-page .status-step.done .dot {
-  background: #16a34a !important;
+  background: #047857 !important;
   box-shadow: 0 0 0 2px #bbf7d0 !important;
 }
 
 .app-shell:not(:has(.login-screen)) .page.claim-detail-page .status-step.done .status-step-label {
-  color: #15803d !important;
+  color: #065f46 !important;
 }
 
 /* Current Step */
@@ -2323,7 +2323,7 @@ div:has(> button[style*="background: #1e40af"]) button:not([style*="color: #fff"
 .app-shell:not(:has(.login-screen)) .page.claim-detail-page div[style*="background: rgb(15, 23, 42)"] div[style*="color: rgba(255, 255, 255, 0.6)"] {
   font-size: 12px !important;
   padding: 3px 0 !important;
-  color: #94a3b8 !important;
+  color: #cbd5e1 !important;
 }
 
 .app-shell:not(:has(.login-screen)) .page.claim-detail-page div[style*="background: #0f172a"] div[style*="border-top: 1px solid rgba(255,255,255,.15)"],
@@ -2474,8 +2474,8 @@ div:has(> button[style*="background: #1e40af"]) button:not([style*="color: #fff"
 .sdlg-btn-copy:has(span.copied-indicator) {
   background: #ecfdf5 !important;
   border-color: #a7f3d0 !important;
-  color: #059669 !important;
-  box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.12) !important;
+  color: #065f46 !important;
+  box-shadow: 0 0 0 2px rgba(4, 120, 87, 0.12) !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -2554,7 +2554,7 @@ button, a, input, select, textarea {
   font-family: var(--sdlg-font) !important;
   font-size: 12.5px !important;
   font-weight: 650 !important;
-  color: #64748b !important;
+  color: #475569 !important;
   cursor: pointer !important;
   transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1) !important;
   user-select: none !important;

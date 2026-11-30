@@ -3,16 +3,8 @@ name: Security Hardening CI
 on:
   push:
     branches: [main, '**']
-    paths:
-      - 'supabase/migrations/**'
-      - 'scripts/verify-security-hardening.js'
-      - '.github/workflows/security-hardening.yml'
   pull_request:
     branches: [main]
-    paths:
-      - 'supabase/migrations/**'
-      - 'scripts/verify-security-hardening.js'
-      - '.github/workflows/security-hardening.yml'
   workflow_dispatch:
 
 permissions:
@@ -34,6 +26,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22.23.2
+
+      - name: Run repository secrets and operational PII scanner
+        shell: bash
+        run: bash scripts/scan-secrets.sh
+
+      - name: Run security scanner synthetic negative tests
+        run: node scripts/test-scan-secrets.js
 
       - name: Verify security hardening migration
         run: node scripts/verify-security-hardening.js

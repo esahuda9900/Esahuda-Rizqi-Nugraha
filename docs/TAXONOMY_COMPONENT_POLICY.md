@@ -26,7 +26,7 @@ engine starter, alternator, air compressor, water pump, muffler, fan, fuel injec
 
 Matches policy Note 4 for loaders: critical max 30 months from B/L; other max 24 months from B/L when standard terms are 24 / 18 months.
 
-## Example: VLGL953HCS0620640 / claim 0242-2026-SDLG-PFR
+## Example (syntheticized): `VLGL953H[SYNTH0001]` / claim `SYNTH-CLM-0242`
 - Category: **Other parts** (manual part override + brake/pneumatic terms)
 - Tier: Contract Customer via B/L continuity (B/L < 2026-01-01)
 - SDLG OOW: **2027-10-20** (18 months / 2000 HM, whichever first)

@@ -40,6 +40,7 @@ body {
 .topbar,
 .app-shell .topbar,
 .app-shell:not(:has(.login-screen)) .topbar,
+.app-shell:not(:has(.login-screen)) :is(.topbar, header:not(:is(section, article, aside, main, .card, .card-pad) header)),
 body > header,
 .app-shell > header {
   background: linear-gradient(180deg, #0b1222 0%, #111c33 100%) !important;
@@ -68,14 +69,16 @@ body > header,
 }
 
 .brand-title,
-.app-shell .brand-title {
+.app-shell .brand-title,
+.app-shell:not(:has(.login-screen)) .brand-title {
   color: #f8fafc !important;
   font-weight: 800 !important;
 }
 
 .brand-sub,
-.app-shell .brand-sub {
-  color: #94a3b8 !important;
+.app-shell .brand-sub,
+.app-shell:not(:has(.login-screen)) .brand-sub {
+  color: #cbd5e1 !important;
 }
 
 .nav-scroll,
@@ -172,7 +175,8 @@ body > header,
 @media (max-width: 1079px) {
   .topbar,
   .app-shell .topbar,
-  .app-shell:not(:has(.login-screen)) .topbar {
+  .app-shell:not(:has(.login-screen)) .topbar,
+  .app-shell:not(:has(.login-screen)) :is(.topbar, header:not(:is(section, article, aside, main, .card, .card-pad) header)) {
     background: linear-gradient(180deg, #0b1222 0%, #111c33 100%) !important;
     background-color: #0f172a !important;
   }
@@ -292,7 +296,7 @@ button.sdlg-btn--amber {
 
 .sdlg-daily-date {
   font-family: "JetBrains Mono", ui-monospace, monospace !important;
-  color: #94a3b8 !important;
+  color: #cbd5e1 !important;
   font-weight: 600 !important;
   letter-spacing: 0.02em !important;
 }
@@ -367,16 +371,24 @@ button.sdlg-btn--amber {
   color: #fffbeb !important;
 }
 
-.sdlg-focus-chip b {
+.sdlg-focus-chip b,
+.app-shell .sdlg-daily-focus .sdlg-focus-chip b,
+.sdlg-daily-focus strong,
+.sdlg-daily-focus b {
   font-family: "JetBrains Mono", ui-monospace, monospace !important;
   font-variant-numeric: tabular-nums !important;
+  color: inherit !important;
 }
 
-.sdlg-sla-gauge-card {
-  background: rgba(255, 255, 255, 0.06) !important;
-  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+.sdlg-sla-gauge-card,
+.app-shell .sdlg-daily-focus .sdlg-sla-gauge-card,
+.app-shell:not(:has(.login-screen)) .sdlg-daily-focus .sdlg-sla-gauge-card {
+  background: rgba(15, 23, 42, 0.55) !important;
+  background-color: #152440 !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
   border-radius: 13px !important;
   padding: 15px 17px !important;
+  color: #f8fafc !important;
   backdrop-filter: blur(8px) !important;
 }
 
@@ -442,12 +454,12 @@ button.sdlg-btn--amber {
   flex-wrap: wrap !important;
   margin-top: 9px !important;
   font-size: 11px !important;
-  color: #94a3b8 !important;
+  color: #cbd5e1 !important;
   font-variant-numeric: tabular-nums !important;
 }
 
 .sdlg-sla-gauge-foot b {
-  color: #e2e8f0 !important;
+  color: #f8fafc !important;
   font-weight: 700 !important;
 }
 
@@ -550,7 +562,7 @@ button.sdlg-btn--amber {
 
 .sdlg-chart-bar-share {
   font-size: 10.5px !important;
-  color: #64748b !important;
+  color: #475569 !important;
   font-weight: 600 !important;
 }
 
@@ -572,9 +584,12 @@ button.sdlg-btn--amber {
   background: linear-gradient(90deg, #0f172a 0%, #d97706 72%, #f59e0b 100%) !important;
 }
 
-.sdlg-estimasi-panel {
+.sdlg-estimasi-panel,
+.app-shell .sdlg-estimasi-panel,
+.app-shell:not(:has(.login-screen)) .sdlg-estimasi-panel {
   margin-top: 10px !important;
   background: linear-gradient(135deg, #0f172a 0%, #172542 100%) !important;
+  background-color: #0f172a !important;
   border: 1px solid rgba(251, 191, 36, 0.28) !important;
   border-radius: 12px !important;
   padding: 13px 16px !important;
@@ -586,12 +601,17 @@ button.sdlg-btn--amber {
   color: #e2e8f0 !important;
 }
 
+.sdlg-estimasi-panel strong,
+.sdlg-estimasi-panel b {
+  color: #f8fafc !important;
+}
+
 .sdlg-estimasi-panel .total-estimasi-box .label {
   font-size: 11px !important;
   font-weight: 700 !important;
   text-transform: uppercase !important;
   letter-spacing: 0.06em !important;
-  color: #94a3b8 !important;
+  color: #cbd5e1 !important;
 }
 
 .sdlg-estimasi-panel .total-estimasi-box .value {
@@ -750,7 +770,7 @@ button.sdlg-btn--amber {
 }
 
 .app-shell:not(:has(.login-screen)) .page.claim-detail-page .status-step.done .dot {
-  background: #059669 !important;
+  background: #047857 !important;
 }
 
 .app-shell:not(:has(.login-screen)) .page.claim-detail-page .status-step.current {
@@ -792,7 +812,7 @@ button.sdlg-btn--amber {
   }
 }
 
-.sdlg-toast {
+.sdlg-toast:not(#sdlg-notify-container .sdlg-toast) {
   position: fixed !important;
   bottom: 24px !important;
   left: 50% !important;
@@ -814,17 +834,17 @@ button.sdlg-btn--amber {
   animation: sdlgToastSpringIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
 }
 
-.sdlg-toast--success {
+.sdlg-toast--success:not(#sdlg-notify-container .sdlg-toast) {
   border-color: rgba(52, 211, 153, 0.45) !important;
   box-shadow: 0 18px 40px -8px rgba(9, 16, 32, 0.42), 0 0 0 1px rgba(16, 185, 129, 0.2) !important;
 }
 
-.sdlg-toast--warn {
+.sdlg-toast--warn:not(#sdlg-notify-container .sdlg-toast) {
   border-color: rgba(251, 191, 36, 0.5) !important;
   box-shadow: 0 18px 40px -8px rgba(9, 16, 32, 0.42), 0 0 0 1px rgba(245, 158, 11, 0.22) !important;
 }
 
-.sdlg-toast--error {
+.sdlg-toast--error:not(#sdlg-notify-container .sdlg-toast) {
   background: #7f1d1d !important;
   border-color: rgba(252, 165, 165, 0.55) !important;
 }

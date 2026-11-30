@@ -41,14 +41,14 @@
         body { font-size: 14px !important; -webkit-text-size-adjust: 100% !important; }
         .page, .master-root, .app-shell:not(:has(.login-screen)) .page, .app-shell:not(:has(.login-screen)) .master-root { padding: 14px 12px calc(28px + env(safe-area-inset-bottom, 0px)) !important; max-width: 100% !important; width: 100% !important; min-width: 0 !important; box-sizing: border-box !important; }
 
-        /* --- TOPBAR SOLID (CSS order only, zero React DOM mutation) --- */
+        /* --- TOPBAR SOLID DEEP NAVY (matches sdlg-industrial-theme.css, WCAG AA) --- */
         .topbar,
         .app-shell:not(:has(.login-screen)) .topbar {
           height: auto !important; min-height: 0 !important; overflow: visible !important;
           position: sticky !important; top: 0 !important; z-index: 300 !important;
-          background: #ffffff !important;
-          background-color: #ffffff !important;
-          border-bottom: 1px solid #e2e8f0 !important;
+          background: linear-gradient(180deg, #0b1222 0%, #111c33 100%) !important;
+          background-color: #0f172a !important;
+          border-bottom: 2px solid rgba(245, 158, 11, 0.58) !important;
           backdrop-filter: none !important;
           -webkit-backdrop-filter: none !important;
         }
@@ -62,7 +62,7 @@
         /* Brand & Title */
         .brand { order: 1 !important; flex: 1 1 auto !important; min-width: 0 !important; overflow: hidden !important; }
         .brand-sub { display: none !important; }
-        .brand-title { font-size: 14px !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; color: #0f172a !important; }
+        .brand-title { font-size: 14px !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; color: #f8fafc !important; }
 
         /* Nav Tools */
         .nav-tools,
@@ -72,7 +72,7 @@
         .nav-tools .icon-btn { flex: 0 0 auto !important; min-width: 34px !important; min-height: 34px !important; width: 34px !important; height: 34px !important; }
         .nav-tools > button:not(.icon-btn) { flex: 0 0 auto !important; white-space: nowrap !important; min-height: 34px !important; height: 34px !important; font-size: 11.5px !important; padding: 0 10px !important; }
 
-        /* Nav Scroll (Row 2 clean hairline sub-nav without blank gray capsule) */
+        /* Nav Scroll (Row 2 clean hairline sub-nav over deep navy) */
         .nav-scroll,
         .app-shell:not(:has(.login-screen)) .nav-scroll {
           order: 3 !important; position: static !important; top: auto !important; left: auto !important; right: auto !important;
@@ -80,7 +80,7 @@
           display: flex !important; flex-wrap: nowrap !important; justify-content: flex-start !important;
           overflow-x: auto !important; -webkit-overflow-scrolling: touch !important; scrollbar-width: none !important;
           gap: 4px !important; padding: 6px 0 2px !important; margin: 2px 0 0 !important;
-          background: transparent !important; border: 0 !important; border-top: 1px solid #eef2f7 !important; border-radius: 0 !important; box-shadow: none !important;
+          background: transparent !important; border: 0 !important; border-top: 1px solid rgba(255, 255, 255, 0.14) !important; border-radius: 0 !important; box-shadow: none !important;
           mask-image: none !important; -webkit-mask-image: none !important;
         }
         .nav-scroll::-webkit-scrollbar { display: none !important; }

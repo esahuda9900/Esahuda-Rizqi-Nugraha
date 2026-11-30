@@ -42,67 +42,67 @@
     'Draft': {
       rank: 0, category: 'draft', phase: 'intake',
       icon: '✏️', isFinal: false, isNegative: false,
-      color: '#f59e0b', bg: 'rgba(245,158,11,0.12)',
+      color: '#92400e', bg: '#fef3c7',
       prev: null, next: ['Submitted to Warranty Admin']
     },
     'Submitted to Warranty Admin': {
       rank: 1, category: 'submission', phase: 'submission',
       icon: '📤', isFinal: false, isNegative: false,
-      color: '#f97316', bg: 'rgba(249,115,22,0.12)',
+      color: '#9a3412', bg: '#ffedd5',
       prev: ['Draft'], next: ['Submitted to SDLG']
     },
     'Submitted to SDLG': {
       rank: 2, category: 'submission', phase: 'submission',
       icon: '📮', isFinal: false, isNegative: false,
-      color: '#3b82f6', bg: 'rgba(59,130,246,0.12)',
+      color: '#1d4ed8', bg: '#dbeafe',
       prev: ['Submitted to Warranty Admin'], next: ['Claimed to SDLG']
     },
     'Claimed to SDLG': {
       rank: 3, category: 'submission', phase: 'submission',
       icon: '📨', isFinal: false, isNegative: false,
-      color: '#2563eb', bg: 'rgba(37,99,235,0.12)',
+      color: '#1e40af', bg: '#dbeafe',
       prev: ['Submitted to SDLG'], next: ['SDLG Audit']
     },
     'SDLG Audit': {
       rank: 4, category: 'review', phase: 'review',
       icon: '🔍', isFinal: false, isNegative: false,
-      color: '#6366f1', bg: 'rgba(99,102,241,0.12)',
+      color: '#4338ca', bg: '#e0e7ff',
       prev: ['Claimed to SDLG'], next: ['Approved', 'Rejected']
     },
     'Approved': {
       rank: 5, category: 'approved', phase: 'resolution',
       icon: '✅', isFinal: false, isNegative: false,
-      color: '#10b981', bg: 'rgba(16,185,129,0.12)',
+      color: '#065f46', bg: '#d1fae5',
       prev: ['SDLG Audit'], next: ['Billing']
     },
     'Rejected': {
       rank: 6, category: 'rejected', phase: 'resolution',
       icon: '❌', isFinal: true, isNegative: true,
-      color: '#ef4444', bg: 'rgba(239,68,68,0.12)',
+      color: '#b91c1c', bg: '#fee2e2',
       prev: ['SDLG Audit'], next: []
     },
     'Billing': {
       rank: 7, category: 'billing', phase: 'closing',
       icon: '💳', isFinal: false, isNegative: false,
-      color: '#0891b2', bg: 'rgba(8,145,178,0.12)',
+      color: '#155e75', bg: '#cffafe',
       prev: ['Approved'], next: ['Paid']
     },
     'Paid': {
       rank: 8, category: 'paid', phase: 'closing',
       icon: '💰', isFinal: true, isNegative: false,
-      color: '#16a34a', bg: 'rgba(22,163,74,0.12)',
+      color: '#166534', bg: '#dcfce7',
       prev: ['Billing'], next: ['Completed']
     },
     'Completed': {
       rank: 9, category: 'completed', phase: 'closing',
       icon: '🏁', isFinal: true, isNegative: false,
-      color: '#0f766e', bg: 'rgba(15,118,110,0.12)',
+      color: '#115e59', bg: '#ccfbf1',
       prev: ['Paid'], next: []
     },
     'On Hold': {
       rank: 10, category: 'hold', phase: 'hold',
       icon: '⏸️', isFinal: false, isNegative: false,
-      color: '#8b5cf6', bg: 'rgba(139,92,246,0.12)',
+      color: '#6d28d9', bg: '#ede9fe',
       prev: [], next: [] // On Hold bisa balik ke status manapun (manual)
     }
   });
@@ -176,7 +176,7 @@
    */
   function statusColor(input) {
     const meta = getStatusMeta(input);
-    return meta ? meta.color : '#64748b';
+    return meta ? meta.color : '#475569';
   }
 
   /**
@@ -205,7 +205,7 @@
       return {
         display: 'inline-block', padding: '4px 10px', borderRadius: '999px',
         fontSize: '12px', fontWeight: '700',
-        background: '#f1f5f9', color: '#64748b'
+        background: '#f1f5f9', color: '#475569'
       };
     }
     return {

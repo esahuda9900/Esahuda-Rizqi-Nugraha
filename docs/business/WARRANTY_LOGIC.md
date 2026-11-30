@@ -27,7 +27,7 @@ When an exact WO is supplied and found: resolve the AX WO; use customer account 
 Customer resolution should prefer evidence from the exact AX WO over an unverified pasted customer label.
 Keep both source_customer and resolved_customer/customer_id, together with resolution_source and confidence where practical.
 Do not overwrite or delete source customer text merely because the normalized master customer is different.
-Established example: source claim customer = PT. DIA INDAH AUTO SERVICE; AX customer_account = 4018; AX delivery_name = INDAH PERKASA TRANS CV.; AX custodian = INDAH PERKASA TRANS CV.; normalized master = PT. INDAH PERKASA TRANS.
+Illustrative example (syntheticized): source claim customer = `PT. EXAMPLE AUTO SERVICE`; AX `customer_account` = `SYNTH-4018`; AX `delivery_name` = `EXAMPLE TRANS CV.`; AX `custodian` = `EXAMPLE TRANS CV.`; normalized master = `PT. EXAMPLE TRANS`.
 This is a normalization/enrichment result, not permission to rewrite the historical source field.
 
 ### 2.4 Branch resolution
@@ -99,7 +99,7 @@ The actual dates/durations must be computed from resolved component category and
 
 ## 9. Example: E6210F
 
-Serial = VLGE621FCN0609734; Model = E6210F; B/L = 2023-01-07; Sales = 2025-08-12; Failure = 2026-09-19; Failure HM = 2789; WO = WO26044098.
+Serial = `VLGE621F[SYNTH0001]` (masked); Model = E6210F; B/L = 2023-01-07; Sales = 2025-08-12; Failure = 2026-09-19; Failure HM = 2789; WO = `WO-SYNTH-0041` (syntheticized).
 Because B/L < 2026-01-01, the agreed internal rule treats this unit as Contract.
 If the failed component is classified as a 36-month Contract category such as Key Components: Sales-based expiry = 2028-08-12; B/L maximum = 2026-07-07; SDLG effective expiry = 2026-07-07; failure 2026-09-19 → SDLG OOW.
 If that same component category also has a 36-month Marketing coverage from Sales Date: Marketing expiry = 2028-08-12; failure 2026-09-19 → Marketing IN WARRANTY; final route = MARKETING.

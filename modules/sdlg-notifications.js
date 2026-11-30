@@ -53,7 +53,7 @@
 
       #${CONTAINER_ID} .sdlg-toast {
         --toast-bg: #ffffff;
-        --toast-border: #e2e8f0;
+        --toast-border: #cbd5e1;
         --toast-text: #0f172a;
         --toast-text-muted: #475569;
         --toast-detail-bg: #f8fafc;
@@ -67,7 +67,9 @@
         box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06) !important;
         padding: 14px 16px !important;
         display: flex !important; gap: 12px !important; align-items: flex-start !important;
-        position: relative !important; overflow: hidden !important;
+        position: relative !important; top: auto !important; right: auto !important; bottom: auto !important; left: auto !important;
+        width: auto !important; max-width: none !important;
+        overflow: hidden !important;
         opacity: 1 !important; visibility: visible !important;
         transform: translateX(0) !important;
         animation: sdlgNotifyToastIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
@@ -97,12 +99,12 @@
       #${CONTAINER_ID} .sdlg-toast__icon {
         width: 30px !important; height: 30px !important; border-radius: 8px !important;
         display: flex !important; align-items: center !important; justify-content: center !important;
-        flex-shrink: 0 !important; color: #fff !important;
+        flex-shrink: 0 !important; color: #ffffff !important;
         font-size: 14px !important; font-weight: 800 !important; line-height: 1 !important;
       }
-      #${CONTAINER_ID} .sdlg-toast--error .sdlg-toast__icon   { background: #dc2626 !important; }
-      #${CONTAINER_ID} .sdlg-toast--warning .sdlg-toast__icon { background: #d97706 !important; }
-      #${CONTAINER_ID} .sdlg-toast--success .sdlg-toast__icon { background: #059669 !important; }
+      #${CONTAINER_ID} .sdlg-toast--error .sdlg-toast__icon   { background: #b91c1c !important; }
+      #${CONTAINER_ID} .sdlg-toast--warning .sdlg-toast__icon { background: #b45309 !important; }
+      #${CONTAINER_ID} .sdlg-toast--success .sdlg-toast__icon { background: #047857 !important; }
       #${CONTAINER_ID} .sdlg-toast--info .sdlg-toast__icon    { background: #1d4ed8 !important; }
 
       #${CONTAINER_ID} .sdlg-toast__body { flex: 1 !important; min-width: 0 !important; }
@@ -128,8 +130,8 @@
       #${CONTAINER_ID} .sdlg-toast__btn:hover { background: #f1f5f9 !important; color: #0f172a !important; }
       #${CONTAINER_ID} .sdlg-toast__close {
         background: transparent !important; border: none !important; padding: 4px !important;
-        cursor: pointer !important; color: var(--toast-text-muted) !important;
-        font-size: 15px !important; line-height: 1 !important; opacity: 0.7 !important;
+        cursor: pointer !important; color: #475569 !important;
+        font-size: 15px !important; line-height: 1 !important; opacity: 1 !important;
       }
       #${CONTAINER_ID} .sdlg-toast__close:hover { opacity: 1 !important; color: #0f172a !important; }
 
@@ -137,9 +139,9 @@
         position: absolute !important; bottom: 0 !important; left: 0 !important;
         height: 3px !important; background: rgba(15, 23, 42, 0.1) !important;
       }
-      #${CONTAINER_ID} .sdlg-toast--error   .sdlg-toast__progress { background: #dc2626 !important; }
-      #${CONTAINER_ID} .sdlg-toast--warning .sdlg-toast__progress { background: #d97706 !important; }
-      #${CONTAINER_ID} .sdlg-toast--success .sdlg-toast__progress { background: #059669 !important; }
+      #${CONTAINER_ID} .sdlg-toast--error   .sdlg-toast__progress { background: #b91c1c !important; }
+      #${CONTAINER_ID} .sdlg-toast--warning .sdlg-toast__progress { background: #b45309 !important; }
+      #${CONTAINER_ID} .sdlg-toast--success .sdlg-toast__progress { background: #047857 !important; }
       #${CONTAINER_ID} .sdlg-toast--info    .sdlg-toast__progress { background: #1d4ed8 !important; }
 
       /* A11y: Reduce Motion */

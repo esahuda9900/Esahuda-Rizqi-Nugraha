@@ -57,11 +57,11 @@ After parsing, the application should automatically:
 
 AX WO is the operational source of truth for current warranty repair context. Do not invent machine/customer/branch relationships from weak matches.
 
-For the established E6210F example:
-- source customer was PT. DIA INDAH AUTO SERVICE
-- AX WO WO26044098 showed account 4018, delivery/custodian INDAH PERKASA TRANS CV.
-- normalized customer master is PT. INDAH PERKASA TRANS
-- AX location/resource evidence resolves branch to PALEMBANG.
+For an illustrative E6210F enrichment example (syntheticized identifiers):
+- source customer was `PT. EXAMPLE AUTO SERVICE`
+- AX WO `WO-SYNTH-0041` showed account `SYNTH-4018`, delivery/custodian `EXAMPLE TRANS CV.`
+- normalized customer master is `PT. EXAMPLE TRANS`
+- AX location/resource evidence resolves branch to `BRANCH-SOUTH` (e.g., regional field resource group).
 
 Do not automatically set machines.branch_id unless that field is explicitly defined as current/home machine branch; claim/WO branch is safer.
 
@@ -105,4 +105,4 @@ Portal input has one writer: the React liveClaim fetch injected by pages_prepare
 Never fix one visible error by changing unrelated behavior. Every change must identify root cause, apply the smallest safe fix, run regression checks, and verify production afterward on the GitHub Pages URL.
 
 ## Latest Production State — 2026-09-23
-Claim `0241-2026-SDLG-PFR` now resolves through the canonical warranty engine as **SDLG OUT_OF_WARRANTY → Marketing IN_WARRANTY → final route MARKETING**. Exact AX WO `WO26044098` enrichment remains active (machine/customer/branch links populated while source customer text is preserved). Exact part `SLG-4120016088001` is classified as Excavator / Other parts through a controlled `MANUAL_APPROVAL` mapping with HIGH confidence; this is an application routing classification, not an assertion that SDLG's policy explicitly names the part category.
+Illustrative reference claim (`SYNTH-CLM-0241`, redacted) resolves through the canonical warranty engine as **SDLG OUT_OF_WARRANTY → Marketing IN_WARRANTY → final route MARKETING**. Exact AX WO (`WO-SYNTH-0041`, redacted) enrichment remains active (machine/customer/branch links populated while source customer text is preserved). Exact part `SLG-4120016088001` is classified as Excavator / Other parts through a controlled `MANUAL_APPROVAL` mapping with HIGH confidence; this is an application routing classification, not an assertion that SDLG's policy explicitly names the part category.

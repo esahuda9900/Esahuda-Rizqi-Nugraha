@@ -4,7 +4,7 @@
 .app-shell:not(:has(.login-screen)) .page:has(.claims-searchbar) {
   --claims-radius: 14px;
   --claims-border: #e8eef5;
-  --claims-muted: #64748b;
+  --claims-muted: #475569;
   --claims-text: #0f172a;
   --claims-primary: #1d4ed8;
   --claims-surface: #ffffff;
@@ -145,7 +145,7 @@
   left: 14px !important;
   top: 50% !important;
   transform: translateY(-50%) !important;
-  color: #64748b !important;
+  color: #475569 !important;
   font-size: 16px !important;
   line-height: 1 !important;
   pointer-events: none !important;
@@ -196,7 +196,7 @@
 
 .search-box input::placeholder,
 .search-box .sdlg-input::placeholder {
-  color: #94a3b8 !important;
+  color: #526075 !important;
   font-size: 13.5px !important;
   opacity: 1 !important;
 }
@@ -340,7 +340,7 @@
   margin-left: auto !important;
   font-size: 12.5px !important;
   font-weight: 600 !important;
-  color: #64748b !important;
+  color: #475569 !important;
   white-space: nowrap !important;
 }
 
@@ -609,7 +609,7 @@
 
 .sdlg-claim-desc {
   font-size: 13px !important;
-  color: #64748b !important;
+  color: #475569 !important;
   line-height: 1.4 !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
@@ -622,7 +622,7 @@
 }
 
 .sdlg-claim-fault {
-  color: #64748b !important;
+  color: #475569 !important;
 }
 
 /* Zone 2: Unit Failure Telemetry (HM Rusak, Tgl Rusak, Bold Aging) */
@@ -647,7 +647,7 @@
   font-weight: 700 !important;
   letter-spacing: 0.06em !important;
   text-transform: uppercase !important;
-  color: #64748b !important;
+  color: #475569 !important;
   line-height: 1.2 !important;
 }
 
@@ -666,13 +666,13 @@
 }
 
 .sdlg-claim-metric-val.is-empty {
-  color: #94a3b8 !important;
+  color: #475569 !important;
   font-weight: 500 !important;
 }
 
 .sdlg-claim-metric-sub {
   font-size: 11px !important;
-  color: #64748b !important;
+  color: #475569 !important;
   font-variant-numeric: tabular-nums !important;
   white-space: nowrap !important;
   overflow: hidden !important;
@@ -718,7 +718,7 @@
 }
 
 .sdlg-claim-metric--aging.is-empty .sdlg-claim-aging-val {
-  color: #94a3b8 !important;
+  color: #475569 !important;
   font-weight: 500 !important;
 }
 
@@ -762,14 +762,14 @@
 .sdlg-claim-date {
   font-size: 11.5px !important;
   font-weight: 500 !important;
-  color: #64748b !important;
+  color: #475569 !important;
   font-variant-numeric: tabular-nums !important;
   white-space: nowrap !important;
 }
 
 .sdlg-claim-arrow,
 .claim-row.sdlg-claim-card > .claim-row-arrow {
-  color: #cbd5e1 !important;
+  color: #475569 !important;
   font-size: 20px !important;
   line-height: 1 !important;
   text-align: right !important;
@@ -834,7 +834,7 @@
 .claims-list-intro {
   padding: 14px 4px 10px !important;
   font-size: 12px !important;
-  color: #64748b !important;
+  color: #475569 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
@@ -883,7 +883,7 @@
 .login-card-head p {
   margin: 0 !important;
   font-size: 13.5px !important;
-  color: #64748b !important;
+  color: #475569 !important;
   line-height: 1.55 !important;
 }
 
@@ -1205,7 +1205,7 @@
   left: 14px !important;
   top: 50% !important;
   transform: translateY(-50%) !important;
-  color: #64748b !important;
+  color: #475569 !important;
   pointer-events: none !important;
   z-index: 3 !important;
   display: flex !important;
@@ -1242,7 +1242,7 @@
 
 .master-toolbar-panel .search-box input::placeholder,
 .master-toolbar-panel .search-box .sdlg-input::placeholder {
-  color: #94a3b8 !important;
+  color: #526075 !important;
   font-size: 13px !important;
   opacity: 1 !important;
 }
@@ -1379,7 +1379,7 @@
 
 .sdlg-parts-table thead th {
   background: #f8fafc !important;
-  color: #64748b !important;
+  color: #475569 !important;
   font-size: 10.5px !important;
   font-weight: 750 !important;
   letter-spacing: 0.06em !important;
@@ -1467,7 +1467,7 @@
 
 .sdlg-fin-formula-hint {
   font-size: 11px;
-  color: #64748b;
+  color: #475569;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1605,7 +1605,7 @@
   flex-shrink: 0;
   font-size: 11px;
   font-weight: 700;
-  color: #64748b;
+  color: #475569;
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
@@ -1642,7 +1642,7 @@
 }
 
 .sdlg-info-value.is-empty {
-  color: #94a3b8;
+  color: #475569;
   font-style: italic;
   font-weight: 500;
   font-size: 12px;

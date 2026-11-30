@@ -18,9 +18,9 @@ Keputusan penting (apa / kenapa / tanggal). Setiap sesi AI wajib baca.
 **Temuan data (production inventaris):**
 | user (display) | role |
 |---|---|
-| esahuda9900@gmail.com | `admin` |
-| tes123@gmail.com | `warranty_admin` |
-| read123@gmail.com | `viewer` |
+| `<admin-account>@redacted` | `admin` |
+| `<warranty-admin-test>@redacted` | `warranty_admin` |
+| `<viewer-test>@redacted` | `viewer` |
 
 **Kenapa penting:** RLS sudah mengunci write claims ke admin path (`claims_insert_by_admin`, `claims_update_by_admin`). Role **sudah di DB** — tidak perlu "memindah role dari frontend ke DB" sebagai prasyarat darurat.
 **Implikasi:** Matriks capability per role (0.4) masih harus diisi pemilik (apa yang boleh `warranty_admin` vs `viewer` vs `admin`).

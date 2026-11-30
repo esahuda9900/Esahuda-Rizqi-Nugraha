@@ -1,56 +1,70 @@
-# SDLG Warranty Claim — Free Resilience Kit
+# SDLG Warranty Claim — Encrypted Application Database Backup Setup
 
-Tujuan kit ini: membuat backup database SDLG secara otomatis tanpa biaya menggunakan GitHub Actions Free.
+Tujuan workflow `.github/workflows/sdlg-supabase-backup.yml`: membuat snapshot database aplikasi (`public` + `private` schemas) secara otomatis dan **terenkripsi wajib dengan AGE asymmetric encryption** sebelum diunggah sebagai GitHub Actions artifact.
 
-## 1. Buat repository GitHub PRIVATE
+## 1. Visibilitas Repository & Keamanan Artifact
 
-Simpan workflow ini di repository private. Jangan taruh dump database di commit Git.
+- Sangat disarankan memindahkan repository ke **PRIVATE** sebelum mengaktifkan backup operasional rutin (jangan pernah menaruh dump database di commit Git).
+- Workflow backup gagal tertutup (**fail-closed**) bila konfigurasi enkripsi tidak ada atau tidak valid — **tidak ada fallback plaintext**.
+- Pembersihan direktori sementara di GitHub-hosted runner bersifat **best-effort cleanup** pada runner ephemeral (bukan jaminan *forensic secure erasure*).
 
-GitHub Free menyediakan 2.000 menit/bulan untuk standard GitHub-hosted runners pada akun Free; workflow backup ini dirancang singkat dan hanya berjalan sekali sehari. Public repositories tidak memakai kuota menit standard runner, tetapi private repo lebih aman untuk data warranty/customer. 
+## 2. Buat Pasangan Kunci AGE (Private Key Offline)
 
-## 2. Copy folder `.github/workflows`
+Jalankan sekali pada perangkat administrator yang aman (**jangan di GitHub Actions atau di dalam repository**):
 
-Salin file:
+```bash
+age-keygen -o sdlg-backup-age.key
+```
 
-`.github/workflows/sdlg-supabase-backup.yml`
+Output perintah akan menampilkan public recipient (`age1...`) dan menyimpan private key (`AGE-SECRET-KEY-...`) ke `sdlg-backup-age.key`.
 
-ke repository.
+- **Simpan private key (`AGE-SECRET-KEY-...`) secara offline** di password manager terenkripsi / brankas fisik terpisah.
+- **Jangan pernah** commit private key ke Git, menaruhnya di GitHub Actions Secrets, atau mencetaknya di log.
+- Hanya **public key** (`age1...`) yang dimasukkan ke GitHub Actions Secret.
 
-## 3. Buat repository secrets
+## 3. Konfigurasi GitHub Actions Secrets
 
-Di GitHub:
-Settings → Secrets and variables → Actions → New repository secret
+Di GitHub: **Settings → Secrets and variables → Actions → New repository secret**
 
-Buat:
+Buat/verifikasi dua secret wajib berikut:
 
-- `SUPABASE_DB_URL` = connection string database Supabase dari Dashboard → Connect.
-- `SUPABASE_PROJECT_REF` = `frqvelcreczmnofldrga`
+- `SUPABASE_DB_URL` = PostgreSQL connection URI Supabase (port `5432`, direct atau session pooler, wajib `sslmode=require`, `verify-ca`, atau `verify-full`, tanpa override query parameters).
+- `BACKUP_AGE_PUBLIC_KEY` = public recipient AGE (`age1...`, tepat 62 karakter). Workflow akan langsung gagal sebelum `pg_dump` bila secret ini kosong, tidak valid, atau berisi `AGE-SECRET-KEY-...`.
 
-Jangan taruh database password langsung di YAML.
+Jangan menaruh database password, URI koneksi, atau private key langsung di file YAML atau repository.
 
-## 4. Jalankan pertama kali manual
+## 4. Uji Manual Pertama Kali (Hanya Setelah Owner Siap)
 
-Actions → SDLG Supabase Free Backup → Run workflow.
+Actions → **SDLG Application Database Backup** → **Run workflow**.
 
-Pastikan job sukses.
+Verifikasi artifact yang dihasilkan hanya berisi tepat 3 file:
+1. `sdlg-application-backup-<run_id>.tar.gz.age` (arsip terenkripsi AGE)
+2. `manifest.txt` (metadata non-sensitif cakupan & pengecualian)
+3. `SHA256SUMS.txt` (checksum SHA-256 untuk file terenkripsi dan manifest)
 
-## 5. Jadwal otomatis
+Pre-upload gate otomatis menolak `.sql`, `.dump`, arsip tidak terenkripsi, atau file tak terduga.
 
-Workflow berjalan sekitar 08:17 WIB setiap hari karena jadwal GitHub menggunakan UTC.
+## 5. Jadwal & Retensi
 
-Backup disimpan sebagai GitHub Actions artifact selama 14 hari.
+- Jadwal otomatis: `17 1 * * *` UTC (sekitar **08:17 WIB** setiap hari).
+- Retensi GitHub Actions artifact: **7 hari**.
 
-## 6. Apa yang dibackup?
+## 6. Cakupan Backup & Pemisahan Tier Disaster Recovery
 
-- public schema: tabel, function, policy, trigger, index, dan struktur public.
-- public data: data claims, master, audit, history, settings, roles mapping, dll.
-- custom database roles.
-- checksum file.
+Workflow ini **bukan** full Supabase disaster recovery. Cakupan dipisahkan secara eksplisit:
 
-Catatan: `supabase db dump` sengaja tidak membackup schema managed seperti `auth` dan `storage`. Karena itu recovery Auth user tetap membutuhkan pembuatan ulang akun Supabase Auth bila project benar-benar hilang. Database password/JWT secrets juga tidak ikut masuk backup.
+### Tier 1 — Application Database Snapshot (TERCAKUP saat ini)
+- PostgreSQL schemas **`public`** dan **`private`** saja (tabel, view, function, RPC, RLS policy, trigger, index, grant, dan data aplikasi).
+- Disimpan dalam arsip terkompresi dan terenkripsi AGE (`application.dump`, `application_schema.sql`, `application_data.sql`, `archive-list.txt`, `SHA256SUMS.raw.txt` berada di dalam `.tar.gz.age`).
+
+### Tier 2 — Full Application Disaster Recovery (TIDAK TERCAKUP oleh workflow ini)
+Komponen berikut **secara eksplisit DIKECUALIKAN** dari backup ini dan tidak dapat dipulihkan hanya dari artifact workflow ini:
+- **`auth` schema dan state autentikasi**: daftar user, hash password, `auth.identities`, sesi/MFA, JWT signing keys, dan konfigurasi Supabase Auth Dashboard.
+- **`storage` schema metadata dan objek biner Storage**: definisi bucket, metadata objek, dan file biner aktual di Supabase Storage.
+- **Kode sumber Edge Functions** (mis. `gemini-parse-claim`, `import-ax-warranty-wo`) beserta deployment state-nya.
+- **Edge Function secrets dan konfigurasi proyek Supabase** (mis. `GEMINI_API_KEY`, server secrets, SMTP/Auth settings, leaked-password protection).
+- **Schema managed dan konfigurasi cluster lain**: `realtime`, `extensions`, `supabase_migrations` (riwayat migrasi), `vault`, serta global PostgreSQL roles.
 
 ## 7. Recovery
 
-Buat project Supabase baru, pulihkan schema public terlebih dahulu, lalu data public, lalu role yang diperlukan sesuai dokumentasi Supabase. Setelah itu buat ulang user Auth dan `app_user_roles`.
-
-Jangan menjalankan restore ke production aktif tanpa verifikasi file backup dan project tujuan.
+Lihat prosedur dekripsi, verifikasi checksum, dan batas pemulihan lengkap di `docs/runbooks/RESTORE_CHECKLIST.md`. Jangan pernah menjalankan restore ke production aktif tanpa verifikasi penuh di project kosong/disposable terlebih dahulu.

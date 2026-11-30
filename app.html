@@ -71,7 +71,7 @@ window.SDLG_LOAD_XLSX = function () {
     .sdlg-field-card:hover { border-color:#cbd5e1!important; box-shadow:0 3px 8px rgba(15,23,42,0.06)!important; }
     .sdlg-field-card input:focus, .sdlg-field-card textarea:focus { border-color:#2563eb!important; box-shadow:0 0 0 3px rgba(37,99,235,0.12)!important; }
     .sdlg-btn-copy:hover { background:#dbeafe!important; border-color:#93c5fd!important; }
-    .sdlg-btn-copy.is-copied { border-color:#86efac!important; background:#f0fdf4!important; color:#16a34a!important; }
+    .sdlg-btn-copy.is-copied { border-color:#86efac!important; background:#f0fdf4!important; color:#065f46!important; }
     @media (max-width:700px) { .page[data-sdlg-input-helper] [style*="grid-template-columns"] { grid-template-columns:minmax(0,1fr)!important; } }
     @keyframes sdlgSlaCriticalPulse { 0%,100% { opacity:1; } 50% { opacity:.48; } }
     @media (prefers-reduced-motion: reduce) { [role="status"] { animation:none !important; } }
@@ -82,28 +82,28 @@ window.SDLG_LOAD_XLSX = function () {
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
 
-    :root { --navy:#0f172a; --blue:#2563eb; --blue-soft:#eff6ff; --line:#e2e8f0; --muted:#64748b; --bg:#f5f7fb; --success:#059669; --warning:#d97706; --danger:#dc2626; }
+    :root { --navy:#0f172a; --blue:#1d4ed8; --blue-soft:#eff6ff; --line:#e2e8f0; --muted:#475569; --bg:#f5f7fb; --success:#047857; --warning:#b45309; --danger:#b91c1c; }
     .app-shell { min-height:100vh; background:var(--bg); }
     .topbar { position:sticky; top:0; z-index:200; height:64px; background:rgba(255,255,255,.96); backdrop-filter:blur(12px); border-bottom:1px solid var(--line); box-shadow:0 2px 12px rgba(15,23,42,.04); }
     .topbar-inner { max-width:1220px; height:100%; margin:0 auto; padding:0 18px; display:flex; align-items:center; gap:18px; }
     .brand { display:flex; align-items:center; gap:10px; min-width:230px; }
     .brand-mark { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; background:#0f172a; color:#fff; font-size:17px; box-shadow:0 6px 16px rgba(15,23,42,.16); }
     .brand-title { font-size:14px; font-weight:800; color:#0f172a; line-height:1.1; }
-    .brand-sub { font-size:10px; color:#94a3b8; margin-top:2px; }
+    .brand-sub { font-size:10px; color:#475569; margin-top:2px; }
     .nav-scroll { display:flex; align-items:center; gap:4px; overflow:auto; flex:1; }
-    .nav-btn { border:0; background:transparent; color:#64748b; padding:8px 11px; border-radius:9px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; }
+    .nav-btn { border:0; background:transparent; color:#475569; padding:8px 11px; border-radius:9px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; }
     .nav-btn:hover { background:#f1f5f9; color:#334155; }
     .nav-btn.active { background:#eff6ff; color:#1d4ed8; }
     .nav-tools { display:flex; gap:6px; align-items:center; }
     .icon-btn { width:34px; height:34px; border:1px solid var(--line); background:#fff; border-radius:9px; cursor:pointer; color:#475569; }
     .page { max-width:1220px; margin:0 auto; padding:22px 18px 36px; }
-    .eyebrow { font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#94a3b8; }
+    .eyebrow { font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#475569; }
     .page-title { font-size:26px; line-height:1.15; font-weight:850; color:#0f172a; margin-top:4px; }
-    .page-sub { color:#64748b; font-size:13px; margin-top:6px; }
+    .page-sub { color:#475569; font-size:13px; margin-top:6px; }
     .card { background:#fff; border:1px solid var(--line); border-radius:14px; box-shadow:0 2px 10px rgba(15,23,42,.035); }
     .card-pad { padding:16px; }
     .metric-card { padding:16px; border:1px solid var(--line); border-radius:14px; background:#fff; box-shadow:0 2px 10px rgba(15,23,42,.03); }
-    .metric-label { font-size:11px; color:#64748b; font-weight:700; }
+    .metric-label { font-size:11px; color:#475569; font-weight:700; }
     .metric-value { margin-top:5px; font-size:25px; line-height:1; font-weight:850; color:#0f172a; }
     .section-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:12px; }
     .section-title { font-size:14px; font-weight:800; color:#0f172a; }
@@ -136,7 +136,7 @@ window.SDLG_LOAD_XLSX = function () {
     @media (max-width: 720px) { .topbar { height:auto; } .topbar-inner { padding:10px 12px; flex-wrap:wrap; } .nav-scroll { order:3; flex-basis:100%; } .page { padding:16px 12px 28px; } .status-track { grid-template-columns:repeat(3,minmax(0,1fr)); } .search-wrap { flex-wrap:wrap; } .search-box { flex-basis:100%; } }
 
     /* ─── UI STABILITY / RESPONSIVE HARDENING ───────────────────────────── */
-    button:disabled { opacity:.62; cursor:not-allowed !important; transform:none !important; box-shadow:none !important; }
+    button:disabled:not(.dq-summary-card) { opacity:.62; cursor:not-allowed !important; transform:none !important; box-shadow:none !important; }
     button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:3px solid rgba(37,99,235,.18); outline-offset:1px; }
     .app-status-strip { max-width:1220px; margin:10px auto 0; padding:0 18px; }
     .ui-banner { border-radius:10px; padding:9px 12px; font-size:11px; line-height:1.45; display:flex; align-items:center; justify-content:space-between; gap:10px; border:1px solid var(--line); background:#fff; }
@@ -178,7 +178,7 @@ window.SDLG_LOAD_XLSX = function () {
     html { scroll-behavior:smooth; }
     body { min-width:320px; overflow-x:hidden; }
     button:not(:disabled), input[type=button]:not(:disabled), input[type=submit]:not(:disabled), select, a { touch-action:manipulation; }
-    button:disabled { cursor:not-allowed !important; opacity:.58; }
+    button:disabled:not(.dq-summary-card) { cursor:not-allowed !important; opacity:.58; }
     input, select, textarea, button { max-width:100%; }
     .sdlg-modal-scroll { max-height:calc(100vh - 32px); overflow:auto; overscroll-behavior:contain; }
     .sdlg-modal-backdrop { overscroll-behavior:contain; }
@@ -266,12 +266,12 @@ window.SDLG_LOAD_XLSX = function () {
    ====================================================================== */
 :root{
   --ui-bg:#f4f6fb; --ui-surface:rgba(255,255,255,.92); --ui-surface-solid:#fff;
-  --ui-ink:#172033; --ui-ink-2:#29344a; --ui-muted:#6d7890; --ui-faint:#98a2b3;
+  --ui-ink:#172033; --ui-ink-2:#29344a; --ui-muted:#475569; --ui-faint:#475569;
   --ui-line:#e7eaf1; --ui-line-strong:#d9deea;
-  --ui-brand:#2f6fed; --ui-brand-strong:#2258c7; --ui-brand-soft:#eef4ff;
-  --ui-success:#0b8f6a; --ui-success-soft:#e9f8f2;
-  --ui-warning:#b7791f; --ui-warning-soft:#fff7e8;
-  --ui-danger:#c4454d; --ui-danger-soft:#fff0f1;
+  --ui-brand:#1d4ed8; --ui-brand-strong:#1e40af; --ui-brand-soft:#eef4ff;
+  --ui-success:#047857; --ui-success-soft:#e9f8f2;
+  --ui-warning:#b45309; --ui-warning-soft:#fff7e8;
+  --ui-danger:#b91c1c; --ui-danger-soft:#fff0f1;
   --ui-radius-xs:8px; --ui-radius-sm:12px; --ui-radius-md:16px; --ui-radius-lg:22px;
   --ui-shadow-1:0 1px 2px rgba(23,32,51,.04),0 8px 24px rgba(23,32,51,.035);
   --ui-shadow-2:0 16px 40px rgba(23,32,51,.08),0 2px 8px rgba(23,32,51,.04);
@@ -303,7 +303,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .danger-btn,.btn-danger{background:var(--ui-danger-soft)!important;color:var(--ui-danger)!important;border-color:rgba(196,69,77,.18)!important}
 input,textarea,select,.search-box{border:1px solid var(--ui-line-strong)!important;background:rgba(255,255,255,.92)!important;color:var(--ui-ink)!important;border-radius:11px!important;box-shadow:inset 0 1px 1px rgba(23,32,51,.015)!important}input:hover,textarea:hover,select:hover,.search-box:hover{border-color:#c7cfdd!important}input:focus,textarea:focus,select:focus{border-color:var(--ui-brand)!important}
 label{color:var(--ui-ink-2)!important;font-weight:650!important}.form-label{color:var(--ui-ink-2)!important}.form-hint,.helper-text{color:var(--ui-muted)!important}
-.table-wrap{border:1px solid var(--ui-line)!important;border-radius:var(--ui-radius-md)!important;box-shadow:var(--ui-shadow-1)!important;background:#fff!important}.data-table th,table th{background:#f8f9fc!important;color:#667085!important;font-size:10px!important;letter-spacing:.08em!important;text-transform:uppercase!important;border-bottom:1px solid var(--ui-line)!important}.data-table td,table td{border-bottom:1px solid #eef0f5!important;color:var(--ui-ink-2)!important}.data-table tbody tr:hover,table tbody tr:hover{background:#fafbfe!important}
+.table-wrap{border:1px solid var(--ui-line)!important;border-radius:var(--ui-radius-md)!important;box-shadow:var(--ui-shadow-1)!important;background:#fff!important}.data-table th,table th{background:#f8f9fc!important;color:#475569!important;font-size:10px!important;letter-spacing:.08em!important;text-transform:uppercase!important;border-bottom:1px solid var(--ui-line)!important}.data-table td,table td{border-bottom:1px solid #eef0f5!important;color:var(--ui-ink-2)!important}.data-table tbody tr:hover,table tbody tr:hover{background:#fafbfe!important}
 .badge,.status-badge{border-radius:999px!important;font-weight:750!important;letter-spacing:.01em!important;border:1px solid transparent!important}.badge-success,.status-approved,.status-completed{background:var(--ui-success-soft)!important;color:var(--ui-success)!important;border-color:rgba(11,143,106,.12)!important}.badge-warning,.status-pending{background:var(--ui-warning-soft)!important;color:var(--ui-warning)!important;border-color:rgba(183,121,31,.13)!important}.badge-danger,.status-rejected{background:var(--ui-danger-soft)!important;color:var(--ui-danger)!important;border-color:rgba(196,69,77,.12)!important}
 .empty-state,.loading-state,.error-state{border-radius:var(--ui-radius-md)!important;border:1px dashed var(--ui-line-strong)!important;background:rgba(255,255,255,.62)!important}.empty-state{color:var(--ui-muted)!important}.error-state{background:linear-gradient(180deg,#fff9fa,#fff4f5)!important;border-color:rgba(196,69,77,.2)!important}
 .modal-backdrop{backdrop-filter:blur(8px)!important;background:rgba(23,32,51,.34)!important}.modal,.dialog{border-radius:22px!important;border:1px solid rgba(255,255,255,.75)!important;box-shadow:0 28px 80px rgba(23,32,51,.24)!important}
@@ -318,14 +318,14 @@ hr{border:0!important;border-top:1px solid var(--ui-line)!important}.divider{bac
 </style>
 <!-- SDLG_UI_REDESIGN_V3 -->
 <style data-sdlg-ui-redesign>
-:root{--sdlg-bg:#f6f8fc;--sdlg-surface:#fff;--sdlg-border:#e5e9f0;--sdlg-border-strong:#d5dce8;--sdlg-text:#172033;--sdlg-muted:#667085;--sdlg-primary:#2457d6;--sdlg-success:#079455;--sdlg-warning:#dc8a05;--sdlg-danger:#d92d20;--sdlg-radius:12px;--sdlg-radius-sm:9px;--sdlg-shadow:0 1px 2px rgba(16,24,40,.035)}
+:root{--sdlg-bg:#f6f8fc;--sdlg-surface:#fff;--sdlg-border:#e5e9f0;--sdlg-border-strong:#d5dce8;--sdlg-text:#0f172a;--sdlg-muted:#475569;--sdlg-primary:#1d4ed8;--sdlg-success:#047857;--sdlg-warning:#b45309;--sdlg-danger:#b91c1c;--sdlg-radius:12px;--sdlg-radius-sm:9px;--sdlg-shadow:0 1px 2px rgba(16,24,40,.035)}
 *{box-sizing:border-box}html,body{background:var(--sdlg-bg)!important;color:var(--sdlg-text)!important}body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
 header{background:rgba(255,255,255,.96)!important;border-bottom:1px solid var(--sdlg-border)!important;box-shadow:0 1px 0 rgba(16,24,40,.02)!important;backdrop-filter:blur(12px)}
 h1{letter-spacing:-.045em!important;font-weight:800!important}h2{letter-spacing:-.03em!important;font-weight:760!important}h3{letter-spacing:-.02em!important;font-weight:720!important}
 [class*="card"],[class*="Card"],[class*="panel"],[class*="Panel"]{border-color:var(--sdlg-border)!important;box-shadow:var(--sdlg-shadow)!important}[class*="card"]:hover,[class*="Card"]:hover{box-shadow:0 8px 24px rgba(16,24,40,.065)!important}
 button,[role="button"]{border-radius:var(--sdlg-radius-sm)!important;font-weight:650!important;transition:transform .14s ease,box-shadow .14s ease,background-color .14s ease,border-color .14s ease!important}button:hover,[role="button"]:hover{transform:translateY(-1px)}button:active,[role="button"]:active{transform:none}
-input,select,textarea{border:1px solid var(--sdlg-border-strong)!important;border-radius:var(--sdlg-radius-sm)!important;background:#fff!important;color:var(--sdlg-text)!important;box-shadow:inset 0 1px 1px rgba(16,24,40,.015)!important}input::placeholder,textarea::placeholder{color:#98a2b3!important}input:focus,select:focus,textarea:focus{outline:none!important;border-color:#84a7f7!important;box-shadow:0 0 0 3px rgba(36,87,214,.1)!important}
-table{border-collapse:separate!important;border-spacing:0!important}thead th,th{color:#667085!important;font-size:11px!important;font-weight:750!important;letter-spacing:.055em!important;text-transform:uppercase!important;background:#f8fafc!important;border-bottom:1px solid var(--sdlg-border)!important}td,th{border-color:#edf0f4!important}tbody tr{transition:background-color .12s ease!important}tbody tr:hover td{background:#f8fbff!important}
+input,select,textarea{border:1px solid var(--sdlg-border-strong)!important;border-radius:var(--sdlg-radius-sm)!important;background:#fff!important;color:var(--sdlg-text)!important;box-shadow:inset 0 1px 1px rgba(16,24,40,.015)!important}input::placeholder,textarea::placeholder{color:#526075!important;opacity:1!important}input:focus,select:focus,textarea:focus{outline:none!important;border-color:#84a7f7!important;box-shadow:0 0 0 3px rgba(36,87,214,.1)!important}
+table{border-collapse:separate!important;border-spacing:0!important}thead th,th{color:#475569!important;font-size:11px!important;font-weight:750!important;letter-spacing:.055em!important;text-transform:uppercase!important;background:#f8fafc!important;border-bottom:1px solid var(--sdlg-border)!important}td,th{border-color:#edf0f4!important}tbody tr{transition:background-color .12s ease!important}tbody tr:hover td{background:#f8fbff!important}
 [class*="badge"],[class*="Badge"],[class*="pill"],[class*="Pill"]{border-radius:999px!important;font-weight:650!important}[class*="alert"],[class*="Alert"]{border-radius:var(--sdlg-radius)!important}
 button[class*="primary"],button[class*="Primary"],[class*="btn-primary"],[class*="bg-blue"],[class*="bg-indigo"]{box-shadow:0 5px 14px rgba(36,87,214,.15)!important}input[type="search"]{min-height:42px!important}a{text-underline-offset:3px}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#cbd3df;border-radius:999px;border:3px solid transparent;background-clip:padding-box}
@@ -339,16 +339,16 @@ button[class*="primary"],button[class*="Primary"],[class*="btn-primary"],[class*
   --sdlg-surface-muted:#f8f9fc;
   --sdlg-border:#e4e8ef;
   --sdlg-border-strong:#d5dce7;
-  --sdlg-text:#172033;
-  --sdlg-muted:#68758a;
-  --sdlg-primary:#2f6fed;
-  --sdlg-primary-strong:#2459c7;
+  --sdlg-text:#0f172a;
+  --sdlg-muted:#475569;
+  --sdlg-primary:#1d4ed8;
+  --sdlg-primary-strong:#1e40af;
   --sdlg-primary-soft:#edf3ff;
-  --sdlg-success:#138a65;
+  --sdlg-success:#047857;
   --sdlg-success-soft:#eaf8f2;
-  --sdlg-warning:#a86d18;
+  --sdlg-warning:#b45309;
   --sdlg-warning-soft:#fff7e8;
-  --sdlg-danger:#bd4650;
+  --sdlg-danger:#b91c1c;
   --sdlg-danger-soft:#fff1f2;
   --sdlg-radius:16px;
   --sdlg-radius-sm:11px;
@@ -720,15 +720,15 @@ window.SDLGPolicyRulesQuery = async function(client, selectColumns, ruleCodes) {
   --sdlg-border:#e9edf4;
   --sdlg-border-strong:#dce2ec;
   --sdlg-text:#0d1526;
-  --sdlg-muted:#5b6678;
-  --sdlg-primary:#3563e9;
-  --sdlg-primary-strong:#2a51c9;
+  --sdlg-muted:#475569;
+  --sdlg-primary:#1d4ed8;
+  --sdlg-primary-strong:#1e40af;
   --sdlg-primary-soft:#eef3ff;
-  --sdlg-success:#0f9d68;
+  --sdlg-success:#047857;
   --sdlg-success-soft:#e9f8f1;
-  --sdlg-warning:#b26a08;
+  --sdlg-warning:#b45309;
   --sdlg-warning-soft:#fff6e6;
-  --sdlg-danger:#d63a45;
+  --sdlg-danger:#b91c1c;
   --sdlg-danger-soft:#fff1f2;
   --sdlg-radius:18px;
   --sdlg-radius-sm:11px;
@@ -856,7 +856,7 @@ input,select,textarea{
   background:var(--sdlg-surface)!important;color:var(--sdlg-text)!important;
   box-shadow:inset 0 1px 1.5px rgba(13,21,38,.02)!important;
 }
-input::placeholder,textarea::placeholder{color:#98a2b3!important}
+input::placeholder,textarea::placeholder{color:#526075!important;opacity:1!important}
 input:hover,select:hover,textarea:hover{border-color:#c9d2e0!important}
 input:focus,select:focus,textarea:focus{
   outline:none!important;border-color:#7fa0f4!important;box-shadow:var(--sdlg-ring)!important;
@@ -868,7 +868,7 @@ input:focus,select:focus,textarea:focus{
   background:var(--sdlg-surface)!important;box-shadow:var(--sdlg-shadow-sm)!important;overflow:hidden!important;
 }
 thead th,th,.claims-table-head{
-  background:var(--sdlg-surface-muted)!important;color:#6b7688!important;
+  background:var(--sdlg-surface-muted)!important;color:#475569!important;
   font-size:10.5px!important;font-weight:750!important;letter-spacing:.07em!important;text-transform:uppercase!important;
   border-bottom:1px solid var(--sdlg-border)!important;
 }
@@ -1341,16 +1341,16 @@ tbody tr:hover td{background:#f6f9ff!important}
   --cc-border-strong:#d7deea;
   --cc-text:#111827;
   --cc-text-2:#334155;
-  --cc-muted:#64748b;
-  --cc-faint:#94a3b8;
-  --cc-primary:#315de7;
-  --cc-primary-dark:#2447b8;
+  --cc-muted:#475569;
+  --cc-faint:#526075;
+  --cc-primary:#1d4ed8;
+  --cc-primary-dark:#1e40af;
   --cc-primary-soft:#edf3ff;
-  --cc-success:#12946a;
+  --cc-success:#047857;
   --cc-success-soft:#ebfaf3;
-  --cc-warning:#b66a11;
+  --cc-warning:#b45309;
   --cc-warning-soft:#fff7e9;
-  --cc-danger:#c43c49;
+  --cc-danger:#b91c1c;
   --cc-danger-soft:#fff1f2;
   --cc-radius:14px;
   --cc-radius-sm:10px;
@@ -1839,16 +1839,16 @@ tbody tr:hover td{background:#f6f9ff!important}
   --sdlg-border: #e8ecf2;
   --sdlg-border-strong: #d5dbe6;
   --sdlg-text: #0f172a;
-  --sdlg-muted: #64748b;
-  --sdlg-faint: #94a3b8;
-  --sdlg-primary: #3b5bdb;
-  --sdlg-primary-strong: #2f4ac0;
+  --sdlg-muted: #475569;
+  --sdlg-faint: #526075;
+  --sdlg-primary: #1d4ed8;
+  --sdlg-primary-strong: #1e40af;
   --sdlg-primary-soft: #eef2ff;
-  --sdlg-success: #0f9f6e;
+  --sdlg-success: #047857;
   --sdlg-success-soft: #ecfdf5;
   --sdlg-warning: #b45309;
   --sdlg-warning-soft: #fffbeb;
-  --sdlg-danger: #dc2626;
+  --sdlg-danger: #b91c1c;
   --sdlg-danger-soft: #fef2f2;
   --sdlg-radius: 12px;
   --sdlg-radius-sm: 8px;
@@ -2365,16 +2365,16 @@ h3, .section-title {
   --sdlg-border: #e2e8f0;
   --sdlg-border-strong: #cbd5e1;
   --sdlg-text: #0f172a;
-  --sdlg-muted: #64748b;
-  --sdlg-faint: #94a3b8;
-  --sdlg-primary: #1e4ed8;
-  --sdlg-primary-strong: #1a3fb0;
+  --sdlg-muted: #475569;
+  --sdlg-faint: #526075;
+  --sdlg-primary: #1d4ed8;
+  --sdlg-primary-strong: #1e40af;
   --sdlg-primary-soft: #eff4ff;
-  --sdlg-success: #059669;
+  --sdlg-success: #047857;
   --sdlg-success-soft: #ecfdf5;
   --sdlg-warning: #b45309;
   --sdlg-warning-soft: #fffbeb;
-  --sdlg-danger: #dc2626;
+  --sdlg-danger: #b91c1c;
   --sdlg-danger-soft: #fef2f2;
   --sdlg-radius: 8px;
   --sdlg-radius-sm: 6px;
@@ -3935,9 +3935,9 @@ const computeDailyWorkspacePulse = (claimsList, actionRows, currentUser) => {
     };
 };
 const statusColor = (s) => ({
-    Draft: "#f59e0b", "Submitted to Warranty Admin": "#f97316", "Submitted to SDLG": "#3b82f6", "Claimed to SDLG": "#3b82f6",
-    "SDLG Audit": "#6366f1", Approved: "#10b981", Rejected: "#ef4444", Billing: "#0891b2", Paid: "#16a34a", Completed: "#0f766e", "On Hold": "#8b5cf6",
-}[s] || "#64748b");
+    Draft: "#92400e", "Submitted to Warranty Admin": "#9a3412", "Submitted to SDLG": "#1d4ed8", "Claimed to SDLG": "#1e40af",
+    "SDLG Audit": "#4338ca", Approved: "#065f46", Rejected: "#b91c1c", Billing: "#155e75", Paid: "#166534", Completed: "#115e59", "On Hold": "#6d28d9",
+}[s] || "#475569");
 const WORKFLOW_STATUSES = ["Draft", "Submitted to Warranty Admin", "Submitted to SDLG", "Claimed to SDLG", "SDLG Audit", "Approved", "Rejected", "Billing", "Paid", "Completed", "On Hold"];
 const WORKFLOW_RANK = Object.fromEntries(WORKFLOW_STATUSES.map((s, i) => [s, i]));
 const FINAL_WORKFLOW_STATUSES = new Set(["Approved", "Rejected", "Paid", "Completed"]);
@@ -3962,16 +3962,16 @@ const claimTypeMeta = (claim) => {
     const failure = claim?.failure_date ? new Date(String(claim.failure_date) + "T00:00:00") : null;
     const yardFailure = sales && failure && !isNaN(sales) && !isNaN(failure) && failure < sales;
     if (yardFailure)
-        return { label: "Yard Failure", color: "#7c3aed", bg: "#f5f3ff", reason: "Failure terjadi sebelum Sales Date; unit kemungkinan masih di yard." };
+        return { label: "Yard Failure", color: "#6d28d9", bg: "#f5f3ff", reason: "Failure terjadi sebelum Sales Date; unit kemungkinan masih di yard." };
     if (raw.includes("campaign"))
-        return { label: "Campaign", color: "#0891b2", bg: "#ecfeff", reason: "Claim terkait campaign/program." };
+        return { label: "Campaign", color: "#155e75", bg: "#ecfeff", reason: "Claim terkait campaign/program." };
     if (raw.includes("part") || raw.includes("component"))
-        return { label: "Warranty Part", color: "#ea580c", bg: "#fff7ed", reason: "Claim warranty khusus part/component." };
+        return { label: "Warranty Part", color: "#9a3412", bg: "#fff7ed", reason: "Claim warranty khusus part/component." };
     if (raw.includes("warranty"))
-        return { label: "Warranty Claim", color: "#2563eb", bg: "#eff6ff", reason: "Claim warranty normal." };
+        return { label: "Warranty Claim", color: "#1d4ed8", bg: "#eff6ff", reason: "Claim warranty normal." };
     if (raw.includes("factory") || raw.includes("pfr"))
-        return { label: "Warranty Claim", color: "#2563eb", bg: "#eff6ff", reason: "Factory/PFR warranty claim." };
-    return { label: "Other", color: "#64748b", bg: "#f8fafc", reason: "Jenis claim belum diklasifikasikan." };
+        return { label: "Warranty Claim", color: "#1d4ed8", bg: "#eff6ff", reason: "Factory/PFR warranty claim." };
+    return { label: "Other", color: "#475569", bg: "#f8fafc", reason: "Jenis claim belum diklasifikasikan." };
 };
 // ─── SOURCE LOCK (client-side defense in depth) ───────────────────────────
 const cleanSourceCell = (v) => String(v ?? "").replace(/\u00a0/g, " ").replace(/^[\s\"']+|[\s\"']+$/g, "").trim();
@@ -5344,13 +5344,13 @@ const renderSourceProvenance = (provenance) => {
 const Pill = ({ color, children, size }) => {
     let variant = "neutral";
     const cStr = String(color || "").toLowerCase();
-    if (cStr.includes("success") || cStr === "#16a34a" || cStr === "#10b981" || cStr === "#0f766e" || cStr === "#059669" || cStr === "#0d7a3f" || cStr === "#166534" || cStr === "#22c55e" || cStr === "approved" || cStr === "paid" || cStr === "completed" || cStr === "green" || cStr === "on target" || cStr === "pass" || cStr === "ready") {
+    if (cStr.includes("success") || cStr === "#047857" || cStr === "#065f46" || cStr === "#115e59" || cStr === "#16a34a" || cStr === "#10b981" || cStr === "#0f766e" || cStr === "#059669" || cStr === "#0d7a3f" || cStr === "#166534" || cStr === "#22c55e" || cStr === "approved" || cStr === "paid" || cStr === "completed" || cStr === "green" || cStr === "on target" || cStr === "pass" || cStr === "ready") {
         variant = "success";
-    } else if (cStr.includes("warning") || cStr === "#d97706" || cStr === "#f59e0b" || cStr === "#f97316" || cStr === "#b86e00" || cStr === "draft" || cStr === "on hold" || cStr === "review" || cStr === "loading" || cStr === "warn") {
+    } else if (cStr.includes("warning") || cStr === "#92400e" || cStr === "#9a3412" || cStr === "#b45309" || cStr === "#d97706" || cStr === "#f59e0b" || cStr === "#f97316" || cStr === "#b86e00" || cStr === "draft" || cStr === "on hold" || cStr === "review" || cStr === "loading" || cStr === "warn") {
         variant = "warning";
-    } else if (cStr.includes("danger") || cStr === "#dc2626" || cStr === "#ef4444" || cStr === "#b3261e" || cStr === "rejected" || cStr === "error" || cStr === "not verified" || cStr === "no source proof") {
+    } else if (cStr.includes("danger") || cStr === "#b91c1c" || cStr === "#991b1b" || cStr === "#dc2626" || cStr === "#ef4444" || cStr === "#b3261e" || cStr === "rejected" || cStr === "error" || cStr === "not verified" || cStr === "no source proof") {
         variant = "danger";
-    } else if (cStr.includes("primary") || cStr === "#1e40af" || cStr === "#1d4ed8" || cStr === "#1e4ed8" || cStr === "#2563eb" || cStr === "#3b82f6" || cStr === "#6366f1" || cStr === "#0891b2" || cStr === "submitted to sdlg" || cStr === "claimed to sdlg" || cStr === "sdlg audit" || cStr === "billing" || cStr === "current" || cStr === "db verified") {
+    } else if (cStr.includes("primary") || cStr === "#1e40af" || cStr === "#1d4ed8" || cStr === "#1e4ed8" || cStr === "#2563eb" || cStr === "#3b82f6" || cStr === "#4338ca" || cStr === "#6366f1" || cStr === "#155e75" || cStr === "#0891b2" || cStr === "#6d28d9" || cStr === "submitted to sdlg" || cStr === "claimed to sdlg" || cStr === "sdlg audit" || cStr === "billing" || cStr === "current" || cStr === "db verified") {
         variant = "primary";
     }
     const className = "sdlg-badge sdlg-badge--" + variant;
@@ -6068,11 +6068,11 @@ const PolicyDecisionCard = ({ claim }) => {
             badge(state === "ready" && SDLG_POLICY.source === "database" ? "PASS" : "WARN", state === "ready" && SDLG_POLICY.source === "database" ? "DB VERIFIED" : "DEGRADED")),
         React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 9 } },
             React.createElement("div", { style: { padding: 10, border: "1px solid #e2e8f0", borderRadius: 9 } },
-                React.createElement("div", { style: { fontSize: 10, color: "#64748b", fontWeight: 800 } }, "SUBMISSION SLA"),
+                React.createElement("div", { style: { fontSize: 10, color: "#475569", fontWeight: 800 } }, "SUBMISSION SLA"),
                 React.createElement("div", { style: { marginTop: 4, display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" } }, React.createElement("b", null, submitAge == null ? "—" : `${submitAge} hari`), badge(submissionKind, submissionText)),
-                React.createElement("div", { style: { fontSize: 10, color: "#94a3b8", marginTop: 5 } }, `Basis: ${repairBase || "—"} → ${claimDate || todayLocal} · target ${target}D · cutoff ${cutoff}D`)),
+                React.createElement("div", { style: { fontSize: 10, color: "#475569", marginTop: 5 } }, `Basis: ${repairBase || "—"} → ${claimDate || todayLocal} · target ${target}D · cutoff ${cutoff}D`)),
             React.createElement("div", { style: { padding: 10, border: "1px solid #e2e8f0", borderRadius: 9 } },
-                React.createElement("div", { style: { fontSize: 10, color: "#64748b", fontWeight: 800 } }, "WARRANTY COVERAGE"),
+                React.createElement("div", { style: { fontSize: 10, color: "#475569", fontWeight: 800 } }, "WARRANTY COVERAGE"),
                 (() => {
                     const assess = String(policyRow?.warranty_assessment || "").trim();
                     const isCovered = /^(covered|in[\s_-]?warranty|eligible)/i.test(assess);
@@ -6089,18 +6089,18 @@ const PolicyDecisionCard = ({ claim }) => {
                         React.createElement("div", { style: { marginTop: 4, display: "flex", justifyContent: "space-between", gap: 8, alignItems: "flex-start" } },
                             React.createElement("b", { style: { fontSize: 12, lineHeight: 1.4 } }, assess || "DATA GAP"),
                             badge(covKind, covBadgeText)),
-                        React.createElement("div", { style: { fontSize: 10, color: "#94a3b8", marginTop: 5 } }, scopeMeta || "Belum ada assessment policy ter-resolve untuk claim ini."));
+                        React.createElement("div", { style: { fontSize: 10, color: "#475569", marginTop: 5 } }, scopeMeta || "Belum ada assessment policy ter-resolve untuk claim ini."));
                 })()),
             engineFault && React.createElement("div", { style: { padding: 10, border: "1px solid #e2e8f0", borderRadius: 9 } },
-                React.createElement("div", { style: { fontSize: 10, color: "#64748b", fontWeight: 800 } }, "ENGINE EVIDENCE"),
+                React.createElement("div", { style: { fontSize: 10, color: "#475569", fontWeight: 800 } }, "ENGINE EVIDENCE"),
                 React.createElement("div", { style: { marginTop: 4, display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" } }, React.createElement("b", null, hasEnginePlate && hasComponentPlate ? "Required evidence present" : "Evidence incomplete"), badge(hasEnginePlate && hasComponentPlate ? "PASS" : "WARN", hasEnginePlate && hasComponentPlate ? "PASS" : "CHECK")),
-                React.createElement("div", { style: { fontSize: 10, color: "#94a3b8", marginTop: 5 } }, `Engine nameplate: ${hasEnginePlate ? "yes" : "no"} · Component nameplate: ${hasComponentPlate ? "yes" : "no"}`)),
+                React.createElement("div", { style: { fontSize: 10, color: "#475569", marginTop: 5 } }, `Engine nameplate: ${hasEnginePlate ? "yes" : "no"} · Component nameplate: ${hasComponentPlate ? "yes" : "no"}`)),
             React.createElement("div", { style: { padding: 10, border: "1px solid #e2e8f0", borderRadius: 9 } },
-                React.createElement("div", { style: { fontSize: 10, color: "#64748b", fontWeight: 800 } }, "PARTS COMPLIANCE"),
+                React.createElement("div", { style: { fontSize: 10, color: "#475569", fontWeight: 800 } }, "PARTS COMPLIANCE"),
                 React.createElement("div", { style: { marginTop: 4, display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" } }, React.createElement("b", null, "Not verified"), badge("DATA", "NO SOURCE PROOF")),
-                React.createElement("div", { style: { fontSize: 10, color: "#94a3b8", marginTop: 5 } }, "Rule: genuine SDLG parts required; claim source belum membuktikan compliance."))
+                React.createElement("div", { style: { fontSize: 10, color: "#475569", marginTop: 5 } }, "Rule: genuine SDLG parts required; claim source belum membuktikan compliance."))
         ),
-        agingRow?.policy_10d_due_date && React.createElement("div", { style: { marginTop: 9, fontSize: 10, color: "#64748b" } }, `10D due: ${agingRow.policy_10d_due_date} · 90D cutoff: ${agingRow.policy_90d_due_date || "—"} · Policy risk: ${agingRow.policy_risk || "—"}`)
+        agingRow?.policy_10d_due_date && React.createElement("div", { style: { marginTop: 9, fontSize: 10, color: "#475569" } }, `10D due: ${agingRow.policy_10d_due_date} · 90D cutoff: ${agingRow.policy_90d_due_date || "—"} · Policy risk: ${agingRow.policy_risk || "—"}`)
     );
 };
 
@@ -13288,8 +13288,8 @@ SDLG_REPOSITORY.listClaims = async function () {
                         React.createElement("div", { style: { width: 40, height: 40, borderRadius: 10, background: "linear-gradient(135deg, #1e3a8a, #2563eb)", color: "#fff", display: "grid", placeItems: "center", fontSize: 20 } }, "👤"),
                         React.createElement("div", null,
                             React.createElement("div", { style: { fontWeight: 800, fontSize: 17, color: "#0f172a" } }, "Manajemen Akun & Hak Akses"),
-                            React.createElement("div", { style: { fontSize: 12, color: "#64748b", marginTop: 2 } }, "Kelola profil login, hak akses pengguna, dan riwayat audit di Supabase."))),
-                    React.createElement("button", { type: "button", "aria-label": "Tutup", onClick: () => setShowAccountModal(false), style: { width: 32, height: 32, border: "1px solid #e2e8f0", background: "#fff", borderRadius: 8, fontSize: 18, color: "#64748b", cursor: "pointer", display: "grid", placeItems: "center" } }, "×")),
+                            React.createElement("div", { style: { fontSize: 12, color: "#475569", marginTop: 2 } }, "Kelola profil login, hak akses pengguna, dan riwayat audit di Supabase."))),
+                    React.createElement("button", { type: "button", "aria-label": "Tutup", onClick: () => setShowAccountModal(false), style: { width: 32, height: 32, border: "1px solid #e2e8f0", background: "#fff", borderRadius: 8, fontSize: 18, color: "#475569", cursor: "pointer", display: "grid", placeItems: "center" } }, "×")),
                 React.createElement("div", { style: { display: "flex", gap: 6, padding: "10px 24px", borderBottom: "1px solid #e2e8f0", background: "#ffffff" } },
                     React.createElement("button", { className: `account-tab-btn ${accountModalTab === "profile" ? "active" : ""}`, onClick: () => setAccountModalTab("profile") }, "Profil Saya"),
                     React.createElement("button", { className: `account-tab-btn ${accountModalTab === "users" ? "active" : ""}`, onClick: () => { setAccountModalTab("users"); if (isAdmin) loadDbUsers(); } }, `Semua Akun di Database ${dbUsers.length ? `(${dbUsers.length})` : ""}`),
@@ -13302,17 +13302,17 @@ SDLG_REPOSITORY.listClaims = async function () {
                                 React.createElement("div", { style: { fontSize: 16, fontWeight: 800, color: "#0f172a" } }, user?.email || "Signed in"),
                                 React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8, marginTop: 4, flexWrap: "wrap" } },
                                     React.createElement("span", { style: { fontSize: 11, fontWeight: 800, padding: "2px 8px", borderRadius: 99, background: isAdmin ? "#dcfce7" : "#f1f5f9", color: isAdmin ? "#166534" : "#475569" } }, userRole === "warranty_admin" ? "Warranty Admin" : userRole === "admin" ? "Admin" : userRole === "branch_user" ? "Branch User" : "Viewer"),
-                                    React.createElement("span", { style: { fontSize: 12, color: "#64748b" } }, isOnline ? "🟢 Status: Sesi Aktif" : "🔴 Status: Offline"),
-                                    user?.last_sign_in_at && React.createElement("span", { style: { fontSize: 11, color: "#94a3b8" } }, `· Login: ${new Date(user.last_sign_in_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })} WIB`))),
-                            React.createElement("button", { onClick: handleLogout, style: { padding: "8px 14px", border: "1px solid #fecaca", background: "#fef2f2", color: "#dc2626", borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: "pointer" } }, "Logout")),
+                                    React.createElement("span", { style: { fontSize: 12, color: "#475569" } }, isOnline ? "🟢 Status: Sesi Aktif" : "🔴 Status: Offline"),
+                                    user?.last_sign_in_at && React.createElement("span", { style: { fontSize: 11, color: "#475569" } }, `· Login: ${new Date(user.last_sign_in_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })} WIB`))),
+                            React.createElement("button", { onClick: handleLogout, style: { padding: "8px 14px", border: "1px solid #fecaca", background: "#fef2f2", color: "#b91c1c", borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: "pointer" } }, "Logout")),
                         React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 } },
                             React.createElement("div", { style: { padding: 14, border: "1px solid #e2e8f0", borderRadius: 10, background: "#ffffff" } },
-                                React.createElement("div", { style: { fontSize: 11, fontWeight: 700, color: "#64748b", marginBottom: 4 } }, "USER ID (UUID AUTH)"),
+                                React.createElement("div", { style: { fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 4 } }, "USER ID (UUID AUTH)"),
                                 React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 } },
                                     React.createElement("code", { style: { fontSize: 11, fontFamily: "monospace", color: "#0f172a", wordBreak: "break-all" } }, user?.id || "—"),
                                     user?.id && React.createElement("button", { onClick: () => copyToClipboard(user.id, "User ID"), style: { border: "1px solid #cbd5e1", background: "#f8fafc", borderRadius: 6, padding: "4px 8px", fontSize: 10, fontWeight: 700, cursor: "pointer", flexShrink: 0 } }, "Copy"))),
                             React.createElement("div", { style: { padding: 14, border: "1px solid #e2e8f0", borderRadius: 10, background: "#ffffff" } },
-                                React.createElement("div", { style: { fontSize: 11, fontWeight: 700, color: "#64748b", marginBottom: 4 } }, "CABANG OPERASIONAL"),
+                                React.createElement("div", { style: { fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 4 } }, "CABANG OPERASIONAL"),
                                 React.createElement("div", { style: { fontSize: 13, fontWeight: 700, color: "#0f172a" } }, userBranchId ? (branchesList.find(b => b.id === userBranchId)?.branch_name || userBranchId) : "Seluruh Cabang (Pusat / Kantor Utama)"))),
                         React.createElement("div", { style: { padding: 14, border: "1px solid #dbeafe", background: "#eff6ff", borderRadius: 10, fontSize: 12, color: "#1e3a8a", lineHeight: 1.5 } },
                             React.createElement("b", null, "Hak Akses & Otoritas: "),
@@ -13351,18 +13351,18 @@ SDLG_REPOSITORY.listClaims = async function () {
                                                 React.createElement("option", { value: "branch_user" }, "Branch User")))),
                                     React.createElement("div", { style: { display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 12 } },
                                         React.createElement("button", { onClick: () => setShowAddUserForm(false), style: { padding: "6px 12px", border: "1px solid #cbd5e1", background: "#fff", borderRadius: 6, fontSize: 11, cursor: "pointer" } }, "Batal"),
-                                        React.createElement("button", { onClick: handleCreateUserRole, style: { padding: "6px 14px", border: "none", background: "#16a34a", color: "#fff", borderRadius: 6, fontSize: 11, fontWeight: 700, cursor: "pointer" } }, "Simpan User Role"))),
-                                dbUsersLoading && React.createElement("div", { style: { padding: 32, textAlign: "center", color: "#64748b" } }, "Memuat daftar akun dari database..."),
+                                        React.createElement("button", { onClick: handleCreateUserRole, style: { padding: "6px 14px", border: "none", background: "#047857", color: "#fff", borderRadius: 6, fontSize: 11, fontWeight: 700, cursor: "pointer" } }, "Simpan User Role"))),
+                                dbUsersLoading && React.createElement("div", { style: { padding: 32, textAlign: "center", color: "#475569" } }, "Memuat daftar akun dari database..."),
                                 dbUsersError && React.createElement("div", { style: { padding: 12, background: "#fef2f2", border: "1px solid #fecaca", color: "#b91c1c", borderRadius: 8, fontSize: 12 } }, dbUsersError),
                                 !dbUsersLoading && !dbUsersError && React.createElement("div", { style: { border: "1px solid #e2e8f0", borderRadius: 10, overflow: "hidden" } },
                                     React.createElement("table", { style: { width: "100%", borderCollapse: "collapse", fontSize: 12 } },
                                         React.createElement("thead", null,
                                             React.createElement("tr", { style: { background: "#f8fafc", borderBottom: "1px solid #e2e8f0", textAlign: "left" } },
-                                                React.createElement("th", { style: { padding: "10px 12px", fontWeight: 700, color: "#64748b" } }, "Pengguna / Display"),
-                                                React.createElement("th", { style: { padding: "10px 12px", fontWeight: 700, color: "#64748b" } }, "Role"),
-                                                React.createElement("th", { style: { padding: "10px 12px", fontWeight: 700, color: "#64748b" } }, "Status"),
-                                                React.createElement("th", { style: { padding: "10px 12px", fontWeight: 700, color: "#64748b" } }, "User ID"),
-                                                React.createElement("th", { style: { padding: "10px 12px", fontWeight: 700, color: "#64748b" } }, "Aksi"))),
+                                                React.createElement("th", { style: { padding: "10px 12px", fontWeight: 700, color: "#475569" } }, "Pengguna / Display"),
+                                                React.createElement("th", { style: { padding: "10px 12px", fontWeight: 700, color: "#475569" } }, "Role"),
+                                                React.createElement("th", { style: { padding: "10px 12px", fontWeight: 700, color: "#475569" } }, "Status"),
+                                                React.createElement("th", { style: { padding: "10px 12px", fontWeight: 700, color: "#475569" } }, "User ID"),
+                                                React.createElement("th", { style: { padding: "10px 12px", fontWeight: 700, color: "#475569" } }, "Aksi"))),
                                         React.createElement("tbody", null,
                                             dbUsers.filter(u => {
                                                 if (!dbUsersSearch) return true;
@@ -13387,14 +13387,14 @@ SDLG_REPOSITORY.listClaims = async function () {
                                                     React.createElement("td", { style: { padding: "10px 12px" } },
                                                         isEditing ? React.createElement("label", { style: { display: "flex", alignItems: "center", gap: 5, fontSize: 11 } },
                                                             React.createElement("input", { type: "checkbox", checked: editingUserRole.is_active !== false, onChange: e => setEditingUserRole({ ...editingUserRole, is_active: e.target.checked }) }), "Aktif")
-                                                        : React.createElement("span", { style: { fontSize: 11, fontWeight: 700, color: u.is_active === false ? "#dc2626" : "#16a34a" } }, u.is_active === false ? "🔴 Non-aktif" : "🟢 Aktif")),
-                                                    React.createElement("td", { style: { padding: "10px 12px", fontFamily: "monospace", fontSize: 11, color: "#64748b" } },
+                                                        : React.createElement("span", { style: { fontSize: 11, fontWeight: 700, color: u.is_active === false ? "#b91c1c" : "#047857" } }, u.is_active === false ? "🔴 Non-aktif" : "🟢 Aktif")),
+                                                    React.createElement("td", { style: { padding: "10px 12px", fontFamily: "monospace", fontSize: 11, color: "#475569" } },
                                                         React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6 } },
                                                             React.createElement("span", null, `${String(u.user_id || "").slice(0, 8)}…`),
                                                             React.createElement("button", { onClick: () => copyToClipboard(u.user_id, "User ID"), title: "Salin User ID", style: { border: "none", background: "transparent", cursor: "pointer", fontSize: 11, padding: 0 } }, "📋"))),
                                                     React.createElement("td", { style: { padding: "10px 12px" } },
                                                         isEditing ? React.createElement("div", { style: { display: "flex", gap: 4 } },
-                                                            React.createElement("button", { onClick: () => handleSaveUserRole(u.user_id, editingUserRole.role, editingUserRole.is_active, editingUserRole.display_name, editingUserRole.branch_id), style: { padding: "3px 8px", background: "#16a34a", color: "#fff", border: "none", borderRadius: 4, fontSize: 10, fontWeight: 700, cursor: "pointer" } }, "Simpan"),
+                                                            React.createElement("button", { onClick: () => handleSaveUserRole(u.user_id, editingUserRole.role, editingUserRole.is_active, editingUserRole.display_name, editingUserRole.branch_id), style: { padding: "3px 8px", background: "#047857", color: "#fff", border: "none", borderRadius: 4, fontSize: 10, fontWeight: 700, cursor: "pointer" } }, "Simpan"),
                                                             React.createElement("button", { onClick: () => setEditingUserRole(null), style: { padding: "3px 6px", background: "#fff", border: "1px solid #cbd5e1", borderRadius: 4, fontSize: 10, cursor: "pointer" } }, "Batal"))
                                                         : React.createElement("button", { onClick: () => setEditingUserRole({ user_id: u.user_id, role: u.role, is_active: u.is_active !== false, display_name: u.display_name || "" }), style: { padding: "3px 8px", background: "#f8fafc", border: "1px solid #cbd5e1", borderRadius: 6, fontSize: 11, cursor: "pointer" } }, "Ubah"))
                                                 );
@@ -13605,7 +13605,7 @@ SDLG_REPOSITORY.listClaims = async function () {
             React.createElement("div", { style: { textAlign: "center", marginBottom: 24 } },
                 React.createElement("div", { style: { fontSize: 36, marginBottom: 6 } }, "\uD83D\uDCC4"),
                 React.createElement("h1", { style: { fontSize: 20, fontWeight: 800, marginBottom: 4 } }, "Paste \u2192 Parse \u2192 Simpan"),
-                React.createElement("p", { style: { fontSize: 13, color: "#64748b" } }, "Copas form warranty claim dari Excel. Parser sumber membaca field yang jelas; AI hanya dipakai untuk recovery bila ada gap.")),
+                React.createElement("p", { style: { fontSize: 13, color: "#475569" } }, "Copas form warranty claim dari Excel. Parser sumber membaca field yang jelas; AI hanya dipakai untuk recovery bila ada gap.")),
             React.createElement("div", { style: { background: "#eff6ff", border: "1px solid #bfdbfe", borderRadius: 10, padding: 12, marginBottom: 12 } },
                 React.createElement("div", { style: { fontSize: 13, fontWeight: 700, marginBottom: 6 } }, "\uD83D\uDCE5 Import Excel langsung (baru)"),
                 React.createElement("input", { type: "file", accept: ".xlsx,.xls,.csv", disabled: parsing, onChange: (e) => handleExcelFile(e.target.files?.[0]) }),
@@ -14078,9 +14078,9 @@ SDLG_REPOSITORY.listClaims = async function () {
                     },
                         React.createElement("div", null,
                             React.createElement("div", { className: "master-kpi-label" }, "In Warranty (Aktif)"),
-                            React.createElement("div", { className: "master-kpi-val", style: { color: "#16a34a" } },
+                            React.createElement("div", { className: "master-kpi-val", style: { color: "#047857" } },
                                 machineWarrantyStats.inWarranty.toLocaleString())),
-                        React.createElement("div", { className: "master-kpi-icon", style: { color: "#16a34a", background: "#f0fdf4" } }, "🛡️")),
+                        React.createElement("div", { className: "master-kpi-icon", style: { color: "#047857", background: "#f0fdf4" } }, "🛡️")),
                     React.createElement("div", {
                         key: "kpi-oow",
                         className: `master-kpi-card is-clickable ${masterWarrantyFilter === "out_of_warranty" ? "is-filter-active" : ""}`,
@@ -14089,9 +14089,9 @@ SDLG_REPOSITORY.listClaims = async function () {
                     },
                         React.createElement("div", null,
                             React.createElement("div", { className: "master-kpi-label" }, "Out of Warranty (OOW)"),
-                            React.createElement("div", { className: "master-kpi-val", style: { color: "#dc2626" } },
+                            React.createElement("div", { className: "master-kpi-val", style: { color: "#b91c1c" } },
                                 machineWarrantyStats.outOfWarranty.toLocaleString())),
-                        React.createElement("div", { className: "master-kpi-icon", style: { color: "#dc2626", background: "#fef2f2" } }, "⛔")),
+                        React.createElement("div", { className: "master-kpi-icon", style: { color: "#b91c1c", background: "#fef2f2" } }, "⛔")),
                     React.createElement("div", {
                         key: "kpi-filtered",
                         className: "master-kpi-card",
@@ -14099,9 +14099,9 @@ SDLG_REPOSITORY.listClaims = async function () {
                     },
                         React.createElement("div", null,
                             React.createElement("div", { className: "master-kpi-label" }, "Hasil Saring / Filter"),
-                            React.createElement("div", { className: "master-kpi-val", style: { color: "#2563eb" } },
+                            React.createElement("div", { className: "master-kpi-val", style: { color: "#1d4ed8" } },
                                 filteredMasterRows.length.toLocaleString())),
-                        React.createElement("div", { className: "master-kpi-icon", style: { color: "#2563eb", background: "#eff6ff" } }, "🔍"))
+                        React.createElement("div", { className: "master-kpi-icon", style: { color: "#1d4ed8", background: "#eff6ff" } }, "🔍"))
                 ] : [
                     React.createElement("div", {
                         key: "kpi-total",
@@ -14121,9 +14121,9 @@ SDLG_REPOSITORY.listClaims = async function () {
                     },
                         React.createElement("div", null,
                             React.createElement("div", { className: "master-kpi-label" }, "Status Aktif"),
-                            React.createElement("div", { className: "master-kpi-val", style: { color: "#16a34a" } },
+                            React.createElement("div", { className: "master-kpi-val", style: { color: "#047857" } },
                                 masterRows.filter(r => r.is_active !== false).length.toLocaleString())),
-                        React.createElement("div", { className: "master-kpi-icon", style: { color: "#16a34a", background: "#f0fdf4" } }, "✓")),
+                        React.createElement("div", { className: "master-kpi-icon", style: { color: "#047857", background: "#f0fdf4" } }, "✓")),
                     React.createElement("div", {
                         key: "kpi-inactive",
                         className: `master-kpi-card is-clickable ${masterStatusFilter === "inactive" ? "is-filter-active" : ""}`,
@@ -14132,9 +14132,9 @@ SDLG_REPOSITORY.listClaims = async function () {
                     },
                         React.createElement("div", null,
                             React.createElement("div", { className: "master-kpi-label" }, "Status Nonaktif"),
-                            React.createElement("div", { className: "master-kpi-val", style: { color: "#64748b" } },
+                            React.createElement("div", { className: "master-kpi-val", style: { color: "#475569" } },
                                 masterRows.filter(r => r.is_active === false).length.toLocaleString())),
-                        React.createElement("div", { className: "master-kpi-icon", style: { color: "#64748b" } }, "⏸")),
+                        React.createElement("div", { className: "master-kpi-icon", style: { color: "#475569" } }, "⏸")),
                     React.createElement("div", {
                         key: "kpi-filtered",
                         className: "master-kpi-card"
@@ -14414,7 +14414,7 @@ SDLG_REPOSITORY.listClaims = async function () {
                                             onClick: (e) => { e.stopPropagation(); copyMasterIdentifier(row.serial_no, "Serial Unit"); },
                                             title: "Salin Serial Unit",
                                             className: "master-copy-btn",
-                                            style: copiedMasterKey === row.serial_no ? { borderColor: "#10b981", background: "#ecfdf5", color: "#059669" } : {}
+                                            style: copiedMasterKey === row.serial_no ? { borderColor: "#047857", background: "#d1fae5", color: "#065f46" } : {}
                                         }, copiedMasterKey === row.serial_no ? "✓ Tersalin" : "Salin")
                                     )
                                 ),
@@ -14453,7 +14453,7 @@ SDLG_REPOSITORY.listClaims = async function () {
                                         }, clocks.key.out_of_warranty_date || "—"),
                                         React.createElement("span", {
                                             className: "master-unit-warranty-status-pill",
-                                            style: { background: clocks.key.is_in_warranty ? "rgba(16,185,129,0.15)" : clocks.key.is_in_warranty === false ? "rgba(239,68,68,0.15)" : "#f1f5f9", color: clocks.key.is_in_warranty ? "#059669" : clocks.key.is_in_warranty === false ? "#dc2626" : "#64748b" }
+                                            style: { background: clocks.key.is_in_warranty ? "#d1fae5" : clocks.key.is_in_warranty === false ? "#fee2e2" : "#f1f5f9", color: clocks.key.is_in_warranty ? "#065f46" : clocks.key.is_in_warranty === false ? "#991b1b" : "#475569" }
                                         }, clocks.key.is_in_warranty ? "✓ In Warranty" : clocks.key.is_in_warranty === false ? "OOW" : "Pre-Sale")
                                     ),
                                     React.createElement("div", { className: "master-unit-warranty-col" },
@@ -14463,7 +14463,7 @@ SDLG_REPOSITORY.listClaims = async function () {
                                         }, clocks.other.out_of_warranty_date || "—"),
                                         React.createElement("span", {
                                             className: "master-unit-warranty-status-pill",
-                                            style: { background: clocks.other.is_in_warranty ? "rgba(16,185,129,0.15)" : clocks.other.is_in_warranty === false ? "rgba(234,88,12,0.15)" : "#f1f5f9", color: clocks.other.is_in_warranty ? "#059669" : clocks.other.is_in_warranty === false ? "#ea580c" : "#64748b" }
+                                            style: { background: clocks.other.is_in_warranty ? "#d1fae5" : clocks.other.is_in_warranty === false ? "#ffedd5" : "#f1f5f9", color: clocks.other.is_in_warranty ? "#065f46" : clocks.other.is_in_warranty === false ? "#9a3412" : "#475569" }
                                         }, clocks.other.is_in_warranty ? "✓ In Warranty" : clocks.other.is_in_warranty === false ? "OOW" : "Pre-Sale")
                                     )
                                 ),
@@ -14728,32 +14728,32 @@ SDLG_REPOSITORY.listClaims = async function () {
                 React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 10 } },
                     React.createElement("div", null,
                         React.createElement("div", { style: { fontSize: 14, fontWeight: 900, color: "#0f172a" } }, "What needs attention"),
-                        React.createElement("div", { style: { fontSize: 11, color: "#64748b", marginTop: 3 } }, "Review merah/kuning dulu. Info historical boleh dipantau.")),
-                    React.createElement("div", { style: { fontSize: 10, color: "#64748b" } }, dqCriticalCount + " claim terdampak critical")),
+                        React.createElement("div", { style: { fontSize: 11, color: "#475569", marginTop: 3 } }, "Review merah/kuning dulu. Info historical boleh dipantau.")),
+                    React.createElement("div", { style: { fontSize: 10, color: "#475569" } }, dqCriticalCount + " claim terdampak critical")),
                 React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(210px,1fr))", gap: 9 } },
-                    React.createElement("button", { onClick: () => openDqAction("dq-serial-detail"), disabled: !(qualitySummary.crossCustomerSerials + qualitySummary.malformedSerials), style: { textAlign: "left", border: "1px solid #fee2e2", background: "#fffafa", borderRadius: 10, padding: 11, cursor: (qualitySummary.crossCustomerSerials + qualitySummary.malformedSerials) ? "pointer" : "default", width: "100%" } },
-                        React.createElement("div", { style: { fontSize: 10, fontWeight: 900, color: "#b91c1c" } }, "IDENTITY"),
-                        React.createElement("div", { style: { fontSize: 21, fontWeight: 900, marginTop: 3 } }, qualitySummary.crossCustomerSerials + qualitySummary.malformedSerials),
-                        React.createElement("div", { style: { fontSize: 10, color: "#64748b" } }, "serial / ownership critical"),
-                        React.createElement("div", { style: { marginTop: 7, fontSize: 10, fontWeight: 900, color: "#b91c1c" } }, "Open issue workbench →")),
-                    React.createElement("button", { onClick: () => openDqAction("dq-date-detail"), disabled: !(qualitySummary.hardDateIssues + qualitySummary.invalidDateClaims + yardDateCandidates.length), style: { textAlign: "left", border: "1px solid #fee2e2", background: "#fffafa", borderRadius: 10, padding: 11, cursor: (qualitySummary.hardDateIssues + qualitySummary.invalidDateClaims + yardDateCandidates.length) ? "pointer" : "default", width: "100%" } },
-                        React.createElement("div", { style: { fontSize: 10, fontWeight: 900, color: "#b91c1c" } }, "TIMELINE"),
-                        React.createElement("div", { style: { fontSize: 21, fontWeight: 900, marginTop: 3 } }, qualitySummary.hardDateIssues + qualitySummary.invalidDateClaims + yardDateCandidates.length),
-                        React.createElement("div", { style: { fontSize: 10, color: "#64748b" } }, "date error / yard review"),
-                        React.createElement("div", { style: { marginTop: 7, fontSize: 10, fontWeight: 900, color: "#b91c1c" } }, "Open date workbench →")),
-                    React.createElement("button", { onClick: () => openDqAction("dq-wo-detail"), disabled: !woGroups.length, style: { textAlign: "left", border: "1px solid #fde68e", background: "#fffdf5", borderRadius: 10, padding: 11, cursor: woGroups.length ? "pointer" : "default", width: "100%" } },
-                        React.createElement("div", { style: { fontSize: 10, fontWeight: 900, color: "#b45309" } }, "DUPLICATE WO"),
-                        React.createElement("div", { style: { fontSize: 21, fontWeight: 900, marginTop: 3 } }, woGroups.length),
-                        React.createElement("div", { style: { fontSize: 10, color: "#64748b" } }, woGroups.length ? "group perlu review" : "tidak ada"),
-                        woGroups.length && React.createElement("div", { style: { marginTop: 7, fontSize: 10, fontWeight: 900, color: "#b45309" } }, "Open WO workbench →")),
-                    React.createElement("div", { style: { border: qualitySummary.currencyRouteIssues ? "1px solid #fee2e2" : "1px solid #bbf7d0", background: qualitySummary.currencyRouteIssues ? "#fffafa" : "#f0fdf4", borderRadius: 10, padding: 11 } },
+                    React.createElement("button", { className: "dq-summary-card", onClick: () => openDqAction("dq-serial-detail"), disabled: !(qualitySummary.crossCustomerSerials + qualitySummary.malformedSerials), style: { textAlign: "left", border: (qualitySummary.crossCustomerSerials + qualitySummary.malformedSerials) ? "1px solid #fecaca" : "1px solid #cbd5e1", background: (qualitySummary.crossCustomerSerials + qualitySummary.malformedSerials) ? "#fffafa" : "#f8fafc", borderRadius: 10, padding: 11, cursor: (qualitySummary.crossCustomerSerials + qualitySummary.malformedSerials) ? "pointer" : "default", width: "100%", opacity: 1 } },
+                        React.createElement("div", { style: { fontSize: 10, fontWeight: 900, color: (qualitySummary.crossCustomerSerials + qualitySummary.malformedSerials) ? "#b91c1c" : "#475569" } }, "IDENTITY"),
+                        React.createElement("div", { style: { fontSize: 21, fontWeight: 900, marginTop: 3, color: "#0f172a" } }, qualitySummary.crossCustomerSerials + qualitySummary.malformedSerials),
+                        React.createElement("div", { style: { fontSize: 10, color: "#475569" } }, "serial / ownership critical"),
+                        React.createElement("div", { style: { marginTop: 7, fontSize: 10, fontWeight: 900, color: (qualitySummary.crossCustomerSerials + qualitySummary.malformedSerials) ? "#b91c1c" : "#475569" } }, "Open issue workbench →")),
+                    React.createElement("button", { className: "dq-summary-card", onClick: () => openDqAction("dq-date-detail"), disabled: !(qualitySummary.hardDateIssues + qualitySummary.invalidDateClaims + yardDateCandidates.length), style: { textAlign: "left", border: (qualitySummary.hardDateIssues + qualitySummary.invalidDateClaims + yardDateCandidates.length) ? "1px solid #fecaca" : "1px solid #cbd5e1", background: (qualitySummary.hardDateIssues + qualitySummary.invalidDateClaims + yardDateCandidates.length) ? "#fffafa" : "#f8fafc", borderRadius: 10, padding: 11, cursor: (qualitySummary.hardDateIssues + qualitySummary.invalidDateClaims + yardDateCandidates.length) ? "pointer" : "default", width: "100%", opacity: 1 } },
+                        React.createElement("div", { style: { fontSize: 10, fontWeight: 900, color: (qualitySummary.hardDateIssues + qualitySummary.invalidDateClaims + yardDateCandidates.length) ? "#b91c1c" : "#475569" } }, "TIMELINE"),
+                        React.createElement("div", { style: { fontSize: 21, fontWeight: 900, marginTop: 3, color: "#0f172a" } }, qualitySummary.hardDateIssues + qualitySummary.invalidDateClaims + yardDateCandidates.length),
+                        React.createElement("div", { style: { fontSize: 10, color: "#475569" } }, "date error / yard review"),
+                        React.createElement("div", { style: { marginTop: 7, fontSize: 10, fontWeight: 900, color: (qualitySummary.hardDateIssues + qualitySummary.invalidDateClaims + yardDateCandidates.length) ? "#b91c1c" : "#475569" } }, "Open date workbench →")),
+                    React.createElement("button", { className: "dq-summary-card", onClick: () => openDqAction("dq-wo-detail"), disabled: !woGroups.length, style: { textAlign: "left", border: woGroups.length ? "1px solid #fde68a" : "1px solid #cbd5e1", background: woGroups.length ? "#fffbeb" : "#f8fafc", borderRadius: 10, padding: 11, cursor: woGroups.length ? "pointer" : "default", width: "100%", opacity: 1 } },
+                        React.createElement("div", { style: { fontSize: 10, fontWeight: 900, color: woGroups.length ? "#92400e" : "#475569" } }, "DUPLICATE WO"),
+                        React.createElement("div", { style: { fontSize: 21, fontWeight: 900, marginTop: 3, color: "#0f172a" } }, woGroups.length),
+                        React.createElement("div", { style: { fontSize: 10, color: "#475569" } }, woGroups.length ? "group perlu review" : "tidak ada"),
+                        woGroups.length && React.createElement("div", { style: { marginTop: 7, fontSize: 10, fontWeight: 900, color: "#92400e" } }, "Open WO workbench →")),
+                    React.createElement("div", { style: { border: qualitySummary.currencyRouteIssues ? "1px solid #fecaca" : "1px solid #bbf7d0", background: qualitySummary.currencyRouteIssues ? "#fffafa" : "#f0fdf4", borderRadius: 10, padding: 11 } },
                         React.createElement("div", { style: { fontSize: 10, fontWeight: 900, color: qualitySummary.currencyRouteIssues ? "#b91c1c" : "#166534" } }, "FINANCIAL"),
-                        React.createElement("div", { style: { fontSize: 21, fontWeight: 900, marginTop: 3 } }, qualitySummary.currencyRouteIssues),
-                        React.createElement("div", { style: { fontSize: 10, color: "#64748b" } }, qualitySummary.currencyRouteIssues ? "route/currency mismatch" : "YNFW → USD · ORF → CNY"),
+                        React.createElement("div", { style: { fontSize: 21, fontWeight: 900, marginTop: 3, color: "#0f172a" } }, qualitySummary.currencyRouteIssues),
+                        React.createElement("div", { style: { fontSize: 10, color: "#475569" } }, qualitySummary.currencyRouteIssues ? "route/currency mismatch" : "YNFW → USD · ORF → CNY"),
                         React.createElement("div", { style: { marginTop: 7, fontSize: 10, fontWeight: 800, color: "#166534" } }, "No action needed"))))),
             React.createElement("div", { style: { margin: "16px 0 8px" } },
-                React.createElement("div", { style: { fontSize: 13, fontWeight: 900, color: "#0f172a" } }, "Advanced Diagnostics", React.createElement("span", { style: { marginLeft: 7, fontSize: 9, color: "#64748b", fontWeight: 700 } }, DQ_BUILD)),
-                React.createElement("div", { style: { fontSize: 10, color: "#64748b", marginTop: 2 } }, "Technical detail, historical findings, and admin actions."),
+                React.createElement("div", { style: { fontSize: 13, fontWeight: 900, color: "#0f172a" } }, "Advanced Diagnostics", React.createElement("span", { style: { marginLeft: 7, fontSize: 9, color: "#475569", fontWeight: 700 } }, DQ_BUILD)),
+                React.createElement("div", { style: { fontSize: 10, color: "#475569", marginTop: 2 } }, "Technical detail, historical findings, and admin actions."),
                 React.createElement("button", { id: "dq-advanced-toggle", onClick: () => { const e = document.getElementById("dq-advanced-content"); if (!e) return; const hide = e.style.display !== "none"; e.style.display = hide ? "none" : "block"; const b = document.getElementById("dq-advanced-toggle"); if (b) b.textContent = hide ? "Show details" : "Hide details"; }, style: { marginTop: 7, padding: "7px 10px", border: "1px solid #cbd5e1", background: "#fff", color: "#334155", borderRadius: 7, cursor: "pointer", fontSize: 11, fontWeight: 800 } }, "Show details")),
             React.createElement("div", { id: "dq-advanced-content", style: { display: "none" } }, React.createElement(React.Fragment, null,
             (() => {
@@ -15497,13 +15497,13 @@ SDLG_REPOSITORY.listClaims = async function () {
                                     setTab("list");
                                 }, style: { textAlign: "left", padding: "14px 15px", border: "1px solid #e2e8f0", background: "#ffffff", borderRadius: 10, cursor: "pointer" } },
                                     React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 } },
-                                        React.createElement("b", { style: { fontSize: 22, color: x.value ? "#0f172a" : "#94a3b8", fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em" } }, x.value),
-                                        React.createElement("span", { style: { fontSize: 10, fontWeight: 700, padding: "2px 7px", borderRadius: 5, background: x.value ? x.badgeBg : "#f8fafc", color: x.value ? x.badgeColor : "#94a3b8", border: "1px solid " + (x.value ? x.badgeBorder : "#e2e8f0") } }, x.priority)),
+                                        React.createElement("b", { style: { fontSize: 22, color: x.value ? "#0f172a" : "#475569", fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em" } }, x.value),
+                                        React.createElement("span", { style: { fontSize: 10, fontWeight: 700, padding: "2px 7px", borderRadius: 5, background: x.value ? x.badgeBg : "#f1f5f9", color: x.value ? x.badgeColor : "#475569", border: "1px solid " + (x.value ? x.badgeBorder : "#cbd5e1") } }, x.priority)),
                                     React.createElement("div", { style: { fontSize: 12, fontWeight: 700, color: "#1e293b", marginTop: 6 } }, x.label),
-                                    React.createElement("div", { style: { fontSize: 11, color: "#64748b", marginTop: 2, lineHeight: 1.4 } }, x.hint)))),
+                                    React.createElement("div", { style: { fontSize: 11, color: "#475569", marginTop: 2, lineHeight: 1.4 } }, x.hint)))),
                             topActions.length ? React.createElement("div", { style: { marginTop: 12, display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 8 } },
                                 topActions.map(([label, n]) => React.createElement("div", { key: label, style: { padding: "10px 12px", borderRadius: 8, background: "#f8fafc", border: "1px solid #e2e8f0" } },
-                                    React.createElement("div", { style: { fontSize: 10, fontWeight: 600, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.04em" } }, "Top action"),
+                                    React.createElement("div", { style: { fontSize: 10, fontWeight: 600, color: "#475569", textTransform: "uppercase", letterSpacing: "0.04em" } }, "Top action"),
                                     React.createElement("div", { style: { fontSize: 12.5, fontWeight: 700, color: "#0f172a", marginTop: 2 } }, label),
                                     React.createElement("div", { style: { fontSize: 11, color: "#1d4ed8", fontWeight: 700, marginTop: 2, fontVariantNumeric: "tabular-nums" } }, n, " claim")))) : null,
                             openActionClaims.length ? React.createElement(
@@ -15522,12 +15522,12 @@ SDLG_REPOSITORY.listClaims = async function () {
                                         React.createElement("span", { style: { minWidth: 32, fontSize: 10, fontWeight: 800, textAlign: "center", padding: "2px 6px", borderRadius: 5, background: pr === "P0" ? "#fef2f2" : pr === "P1" ? "#fffbeb" : "#eff6ff", color: pr === "P0" ? "#b91c1c" : pr === "P1" ? "#b45309" : "#1d4ed8", border: "1px solid " + (pr === "P0" ? "#fecaca" : pr === "P1" ? "#fde68a" : "#bfdbfe") } }, pr),
                                         React.createElement("span", { style: { flex: 1, minWidth: 0 } },
                                             React.createElement("span", { style: { display: "block", fontFamily: "var(--sdlg-mono, monospace)", fontSize: 11, fontWeight: 700, color: "#0f172a" } }, claim.claim_id),
-                                            React.createElement("span", { style: { display: "block", fontSize: 11, color: "#64748b", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, claim.model || "—", " · ", claim.customer || "—")),
+                                            React.createElement("span", { style: { display: "block", fontSize: 11, color: "#475569", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, claim.model || "—", " · ", claim.customer || "—")),
                                         React.createElement("span", { style: { fontSize: 11, color: "#475569", fontWeight: 600, maxWidth: 260, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, row.next_action || "Review")
                                     );
                                 })
                             ) : null,
-                            React.createElement("div", { style: { marginTop: 10, fontSize: 11, color: "#64748b" } }, p0Rows.length ? "Ada claim critical yang memerlukan perhatian segera." : p1Rows.length ? "P1 adalah backlog tindakan utama saat ini." : "Tidak ada claim P0/P1 yang memerlukan tindakan segera."))
+                            React.createElement("div", { style: { marginTop: 10, fontSize: 11, color: "#475569" } }, p0Rows.length ? "Ada claim critical yang memerlukan perhatian segera." : p1Rows.length ? "P1 adalah backlog tindakan utama saat ini." : "Tidak ada claim P0/P1 yang memerlukan tindakan segera."))
                     );
                 })(),
                 React.createElement("div", { className: "overview-split-grid", style: { display: "grid", gridTemplateColumns: "minmax(0,1.35fr) minmax(260px,.65fr)", gap: 14, marginTop: 14, alignItems: "start" } },
@@ -15540,12 +15540,12 @@ SDLG_REPOSITORY.listClaims = async function () {
                         claims.filter(c => c.claim_status === "Rejected" || c.claim_status === "On Hold" || c.repair_status === "Repair Not Completed").slice(0, 6).map(c => React.createElement("div", { key: c.claim_id, className: "overview-action-item", role: "button", tabIndex: 0, onClick: () => { setTab("list"); setDetailId(c.claim_id); }, onKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setTab("list"); setDetailId(c.claim_id); } }, style: { display: "flex", gap: 10, alignItems: "center", padding: "10px 8px", borderBottom: "1px solid #f1f5f9", borderRadius: 8, cursor: "pointer" } },
                             React.createElement("div", { style: { minWidth: 0, flex: 1 } },
                                 React.createElement("div", { style: { fontFamily: "var(--sdlg-mono, monospace)", fontSize: 11.5, fontWeight: 700, color: "#0f172a" } }, c.claim_id),
-                                React.createElement("div", { style: { fontSize: 11.5, color: "#64748b", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } },
+                                React.createElement("div", { style: { fontSize: 11.5, color: "#475569", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } },
                                     c.model || "—",
                                     " \u00B7 SN ",
                                     c.serial_no || "—")),
                             React.createElement(Pill, { color: statusColor(c.claim_status) }, c.claim_status))),
-                        !claims.filter(c => c.claim_status === "Rejected" || c.claim_status === "On Hold" || c.repair_status === "Repair Not Completed").length && React.createElement("div", { style: { padding: "18px 0", fontSize: 12, color: "#94a3b8" } }, "Tidak ada item yang butuh tindakan khusus.")),
+                        !claims.filter(c => c.claim_status === "Rejected" || c.claim_status === "On Hold" || c.repair_status === "Repair Not Completed").length && React.createElement("div", { style: { padding: "18px 0", fontSize: 12, color: "#475569" } }, "Tidak ada item yang butuh tindakan khusus.")),
                     React.createElement("div", { className: "card card-pad" },
                         React.createElement("div", { className: "section-head" },
                             React.createElement("div", null,
@@ -15562,7 +15562,7 @@ SDLG_REPOSITORY.listClaims = async function () {
                                     React.createElement("div", { style: { height: "100%", width: `${pct}%`, background: statusColor(st), borderRadius: 4 } })));
                         }))),
                 React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: 14, flexWrap: "wrap" } },
-                    React.createElement("div", { style: { fontSize: 11, color: "#64748b" } }, "Nilai claim tetap dipisahkan per currency. Total IDR hanya reference reporting, bukan perubahan nominal transaksi."),
+                    React.createElement("div", { style: { fontSize: 11, color: "#475569" } }, "Nilai claim tetap dipisahkan per currency. Total IDR hanya reference reporting, bukan perubahan nominal transaksi."),
                     React.createElement("button", { onClick: () => setShowFxEditor(v => !v), style: { padding: "6px 10px", border: "1px solid #cbd5e1", background: "#fff", borderRadius: 8, cursor: "pointer", fontSize: 11, fontWeight: 700 } }, "\uD83D\uDCB1 Kurs USD/CNY \u2192 IDR")),
                 showFxEditor && React.createElement("div", { style: { marginTop: 8, padding: 12, border: "1px solid #dbeafe", background: "#eff6ff", borderRadius: 10, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" } },
                     React.createElement("div", { style: { fontSize: 12, color: "#1e3a8a", fontWeight: 700 } }, "1 USD = Rp"),
@@ -15572,7 +15572,7 @@ SDLG_REPOSITORY.listClaims = async function () {
                             localStorage.setItem("sdlg_cny_idr_rate", String(v));
                         }
                         catch { } }, style: { width: 120, padding: "7px 8px", border: "1px solid #93c5fd", borderRadius: 8 } }),
-                    React.createElement("span", { style: { fontSize: 11, color: "#64748b" } }, "Rate hanya untuk tampilan konversi; nominal asli claim tetap USD/CNY."),
+                    React.createElement("span", { style: { fontSize: 11, color: "#475569" } }, "Rate hanya untuk tampilan konversi; nominal asli claim tetap USD/CNY."),
                     React.createElement("button", { onClick: () => { const v = Number(cnyIdrRate) || 0; setCnyIdrRate(v); try {
                             localStorage.setItem("sdlg_cny_idr_rate", String(v));
                         }
@@ -15594,25 +15594,25 @@ SDLG_REPOSITORY.listClaims = async function () {
                 React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(320px,1fr))", gap: 14, marginTop: 14 } },
                     React.createElement("div", { style: { background: "#fff", border: "1px solid #e2e8f0", borderRadius: 12, padding: 16 } },
                         React.createElement("div", { style: { fontWeight: 750, marginBottom: 12, color: "#0f172a" } }, "\uD83D\uDCC8 Claim Trend (12 bulan terakhir)"),
-                        monthData.length ? monthData.map(([k, v]) => React.createElement(Bar, { key: k, label: k, value: v, max: maxMonth, amber: true })) : React.createElement("div", { style: { fontSize: 13, color: "#94a3b8" } }, "Belum ada tanggal yang bisa dianalisis.")),
+                        monthData.length ? monthData.map(([k, v]) => React.createElement(Bar, { key: k, label: k, value: v, max: maxMonth, amber: true })) : React.createElement("div", { style: { fontSize: 13, color: "#475569" } }, "Belum ada tanggal yang bisa dianalisis.")),
                     React.createElement("div", { style: { background: "#fff", border: "1px solid #e2e8f0", borderRadius: 12, padding: 16 } },
                         React.createElement("div", { style: { fontWeight: 750, marginBottom: 12, color: "#0f172a" } }, "\uD83D\uDE9C Claims per Model"),
-                        modelData.length ? modelData.map(([k, v], i) => React.createElement(Bar, { key: k, label: k, value: v, max: maxModel, rank: i + 1, total: totalClaims, amber: i === 0 })) : React.createElement("div", { style: { fontSize: 13, color: "#94a3b8" } }, "Belum ada data model.")),
+                        modelData.length ? modelData.map(([k, v], i) => React.createElement(Bar, { key: k, label: k, value: v, max: maxModel, rank: i + 1, total: totalClaims, amber: i === 0 })) : React.createElement("div", { style: { fontSize: 13, color: "#475569" } }, "Belum ada data model.")),
                     React.createElement("div", { style: { background: "#fff", border: "1px solid #e2e8f0", borderRadius: 12, padding: 16 } },
                         React.createElement("div", { style: { fontWeight: 750, marginBottom: 12, color: "#0f172a" } }, "\uD83C\uDFE2 Claims per Branch"),
-                        branchData.length ? branchData.map(([k, v], i) => React.createElement(Bar, { key: k, label: k, value: v, max: maxBranch, rank: i + 1, total: totalClaims, amber: i === 0 })) : React.createElement("div", { style: { fontSize: 13, color: "#94a3b8" } }, "Belum ada data branch.")),
+                        branchData.length ? branchData.map(([k, v], i) => React.createElement(Bar, { key: k, label: k, value: v, max: maxBranch, rank: i + 1, total: totalClaims, amber: i === 0 })) : React.createElement("div", { style: { fontSize: 13, color: "#475569" } }, "Belum ada data branch.")),
                     React.createElement("div", { style: { background: "#fff", border: "1px solid #e2e8f0", borderRadius: 12, padding: 16 } },
                         React.createElement("div", { style: { fontWeight: 700, marginBottom: 12 } }, "\uD83D\uDD27 Top Failure Parts"),
                         partData.length ? partData.map(([no, desc, count]) => React.createElement("div", { key: no, style: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: "9px 0", borderBottom: "1px solid #f1f5f9", gap: 14 } },
                             React.createElement("div", { style: { minWidth: 0 } },
                                 React.createElement("div", { style: { fontFamily: "monospace", fontSize: 12, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, no),
-                                React.createElement("div", { style: { fontSize: 12, color: desc === "Nama part belum tersedia" ? "#94a3b8" : "#475569", marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, desc)),
-                            React.createElement("b", { style: { flexShrink: 0 } }, count))) : React.createElement("div", { style: { fontSize: 13, color: "#94a3b8" } }, "Belum ada data parts."))),
+                                React.createElement("div", { style: { fontSize: 12, color: "#475569", marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, desc)),
+                            React.createElement("b", { style: { flexShrink: 0 } }, count))) : React.createElement("div", { style: { fontSize: 13, color: "#475569" } }, "Belum ada data parts."))),
                 React.createElement("div", { style: { background: "#fff", border: "1px solid #e2e8f0", borderRadius: 12, padding: 16, marginTop: 14 } },
                     React.createElement("div", { style: { fontWeight: 700, marginBottom: 10 } }, "\u274C Top Rejection Reasons"),
                     rejectionData.length ? rejectionData.map(([k, v], i) => React.createElement("div", { key: i, style: { display: "flex", justifyContent: "space-between", gap: 16, padding: "9px 0", borderBottom: "1px solid #f1f5f9" } },
                         React.createElement("span", { style: { fontSize: 12, color: "#334155", maxWidth: "85%" } }, k),
-                        React.createElement("b", null, v))) : React.createElement("div", { style: { fontSize: 13, color: "#94a3b8" } }, "Belum ada claim rejected.")),
+                        React.createElement("b", null, v))) : React.createElement("div", { style: { fontSize: 13, color: "#475569" } }, "Belum ada claim rejected.")),
                 /* __SDLG_BOSS_EXTRA_PANELS_V3__ */
                 (() => {
                     try {
@@ -15680,7 +15680,7 @@ SDLG_REPOSITORY.listClaims = async function () {
                         display: "inline-flex", alignItems: "center", gap: 4
                     } },
                     "\u2190 Kembali",
-                    React.createElement("span", { style: { fontSize: 10, color: "#94a3b8", fontWeight: 500 } }, "(Esc)")),
+                    React.createElement("span", { style: { fontSize: 10, color: "#475569", fontWeight: 600 } }, "(Esc)")),
                 React.createElement("span", { style: { fontWeight: 800, fontSize: 14, fontFamily: "monospace" } }, detail.claim_id),
                 React.createElement("button", {
                     type: "button",
@@ -15718,12 +15718,12 @@ SDLG_REPOSITORY.listClaims = async function () {
                     isAdmin && editing && (React.createElement(React.Fragment, null,
                         React.createElement("button", { onClick: () => setEditing(false), style: {
                                 padding: "6px 12px", borderRadius: 8, border: "1px solid #e2e8f0",
-                                background: "#fff", color: "#64748b", cursor: "pointer", fontSize: 12,
+                                background: "#fff", color: "#475569", cursor: "pointer", fontSize: 12,
                             } }, "Batal"),
-                        React.createElement("button", { onClick: saveEdit, disabled: saving || !isOnline, className: "primary-btn", style: { background: "#059669" } }, saving ? "Menyimpan..." : "💾 Simpan"))),
+                        React.createElement("button", { onClick: saveEdit, disabled: saving || !isOnline, className: "primary-btn", style: { background: "#047857" } }, saving ? "Menyimpan..." : "💾 Simpan"))),
                     isAdmin && !detail.archived_at && (React.createElement("button", { onClick: () => handleDelete(detail.claim_id), style: {
                             padding: "6px 10px", borderRadius: 8,
-                            border: "1px solid #fee2e2", background: "#fff5f5", color: "#ef4444",
+                            border: "1px solid #fee2e2", background: "#fff5f5", color: "#b91c1c",
                             cursor: "pointer", fontSize: 12,
                         } }, "\uD83D\uDDD1\uFE0F")))),
             React.createElement("div", { className: "claim-decision-summary", role: "status" },
@@ -15762,7 +15762,7 @@ SDLG_REPOSITORY.listClaims = async function () {
                             padding: "4px 10px", borderRadius: 99, border: "none", cursor: "pointer",
                             fontWeight: 600, fontSize: 11,
                             background: detail.claim_status === s ? statusColor(s) + "22" : "#f8fafc",
-                            color: detail.claim_status === s ? statusColor(s) : "#64748b",
+                            color: detail.claim_status === s ? statusColor(s) : "#475569",
                             outline: detail.claim_status === s ? `2px solid ${statusColor(s)}44` : "none",
                         } }, s)))))),
             (() => {
@@ -15780,11 +15780,11 @@ SDLG_REPOSITORY.listClaims = async function () {
                 return (React.createElement("div", { style: { background: "#fff", border: "1px solid #e2e8f0", borderRadius: 10, padding: "11px 14px", marginBottom: 12 } },
                     React.createElement("div", { style: { display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", fontSize: 12 } },
                         React.createElement("div", null,
-                            React.createElement("span", { style: { color: "#94a3b8" } }, "Status terakhir:"),
+                            React.createElement("span", { style: { color: "#475569" } }, "Status terakhir:"),
                             " ",
                             React.createElement("b", null, meta.status)),
                         React.createElement("div", null,
-                            React.createElement("span", { style: { color: "#94a3b8" } }, "Tanggal status:"),
+                            React.createElement("span", { style: { color: "#475569" } }, "Tanggal status:"),
                             " ",
                             React.createElement("b", null, meta.date || "—")),
                         aging !== null && React.createElement("div", { style: { color: aging >= 14 ? "#b91c1c" : aging >= 7 ? "#b45309" : "#475569", fontWeight: 800 } },
@@ -15801,14 +15801,14 @@ SDLG_REPOSITORY.listClaims = async function () {
                         " ",
                         meta.reason),
                     history.length > 0 && (React.createElement("div", { style: { marginTop: 10, paddingTop: 9, borderTop: "1px solid #f1f5f9" } },
-                        React.createElement("div", { style: { fontSize: 11, fontWeight: 700, color: "#64748b", marginBottom: 7 } }, "STATUS HISTORY"),
-                        (!hasDbHistory && !hasInlineHistory) && React.createElement("div", { style: { fontSize: 10, color: "#94a3b8", marginBottom: 7 } }, "Snapshot awal dari data existing. Update berikutnya akan tersimpan sebagai history permanen di database."),
+                        React.createElement("div", { style: { fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 7 } }, "STATUS HISTORY"),
+                        (!hasDbHistory && !hasInlineHistory) && React.createElement("div", { style: { fontSize: 10, color: "#475569", marginBottom: 7 } }, "Snapshot awal dari data existing. Update berikutnya akan tersimpan sebagai history permanen di database."),
                         React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 7 } }, reversed.map((h, i) => React.createElement("div", { key: h.id || `${h.status}-${i}`, style: { display: "grid", gridTemplateColumns: "92px 1fr auto", gap: 8, alignItems: "start", fontSize: 11 } },
-                            React.createElement("span", { style: { color: "#64748b", fontVariantNumeric: "tabular-nums" } }, h.displayDate || h.date || h.status_date || "—"),
+                            React.createElement("span", { style: { color: "#475569", fontVariantNumeric: "tabular-nums" } }, h.displayDate || h.date || h.status_date || "—"),
                             React.createElement("div", null,
                                 React.createElement(Pill, { color: statusColor(h.status) }, h.status),
-                                h.reason && React.createElement("div", { style: { color: "#64748b", marginTop: 3, whiteSpace: "pre-wrap" } }, h.reason)),
-                            i === currentIdx && React.createElement("span", { style: { fontWeight: 700, color: "#16a34a" } }, "CURRENT"))))))));
+                                h.reason && React.createElement("div", { style: { color: "#475569", marginTop: 3, whiteSpace: "pre-wrap" } }, h.reason)),
+                            i === currentIdx && React.createElement("span", { style: { fontWeight: 700, color: "#047857" } }, "CURRENT"))))))));
             })(),
             detail.claim_status === "Rejected" && latestStatusReason(detail.status_update_reason) && (React.createElement("div", { style: { background: "#fff1f2", border: "1px solid #fecdd3", borderRadius: 10, padding: "10px 14px", marginBottom: 12 } },
                 React.createElement("div", { style: { fontSize: 11, fontWeight: 700, color: "#be123c", marginBottom: 3 } }, "Alasan Reject"),
@@ -15820,7 +15820,7 @@ SDLG_REPOSITORY.listClaims = async function () {
                 React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "flex-start" } },
                     React.createElement("div", null,
                         React.createElement("div", { style: { fontSize: 20, fontWeight: 800 } }, detail.model),
-                        React.createElement("div", { style: { color: "#94a3b8", fontSize: 12, marginTop: 2, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" } },
+                        React.createElement("div", { style: { color: "#cbd5e1", fontSize: 12, marginTop: 2, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" } },
                             "SN: ",
                             React.createElement("b", { style: { color: "#f8fafc", fontFamily: "monospace" } }, detail.serial_no || "—"),
                             detail.serial_no && React.createElement("button", {
@@ -15852,7 +15852,7 @@ SDLG_REPOSITORY.listClaims = async function () {
                     React.createElement("div", null,
                         React.createElement("div", { className: "section-title" }, "Claim Lifecycle"),
                         React.createElement("div", { className: "section-sub" }, "Status utama claim dari draft sampai payment.")),
-                    React.createElement("div", { style: { fontSize: 11, color: "#64748b" } },
+                    React.createElement("div", { style: { fontSize: 11, color: "#475569" } },
                         "Current: ",
                         React.createElement("b", null, detail.claim_status))),
                 React.createElement("div", { className: "status-track" }, ["Draft", "Submitted to Warranty Admin", "Submitted to SDLG", "SDLG Audit", "Approved", "Paid"].map((st, i) => { const order = { "Draft": 0, "Submitted to Warranty Admin": 1, "Submitted to SDLG": 2, "SDLG Audit": 3, "Approved": 4, "Billing": 4, "Paid": 5, "Completed": 5, "Rejected": 99, "On Hold": 99 }; const cur = order[detail.claim_status] ?? 0; const done = i < cur, current = i === cur && detail.claim_status !== "Rejected" && detail.claim_status !== "On Hold"; return React.createElement("div", { key: st, className: `status-step ${done ? "done" : ""} ${current ? "current" : ""}` },
@@ -15876,7 +15876,7 @@ SDLG_REPOSITORY.listClaims = async function () {
                 React.createElement("div", { className: "sdlg-info-header-bar" },
                     React.createElement("div", { className: "sdlg-info-header-title" },
                         React.createElement("span", { style: { fontSize: 11.5, fontWeight: 800, color: "#2563eb", letterSpacing: 1, textTransform: "uppercase" } }, editing ? "✏️ Edit Info & Data Klaim" : "Info"),
-                        !editing && isAdmin && React.createElement("span", { style: { fontSize: 11, color: "#64748b" } }, "· Klik ✎ di baris mana saja untuk edit & simpan langsung ke Supabase")),
+                        !editing && isAdmin && React.createElement("span", { style: { fontSize: 11, color: "#475569" } }, "· Klik ✎ di baris mana saja untuk edit & simpan langsung ke Supabase")),
                     React.createElement("div", { style: { display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" } },
                         isAdmin && !editing && React.createElement("button", {
                             type: "button",
@@ -15885,8 +15885,8 @@ SDLG_REPOSITORY.listClaims = async function () {
                         }, "✏️ Edit Semua Field"),
                         isAdmin && editing && React.createElement(React.Fragment, null,
                             React.createElement("button", { type: "button", onClick: () => setEditing(false), style: { padding: "5px 11px", borderRadius: 7, border: "1px solid #cbd5e1", background: "#fff", color: "#475569", fontSize: 11.5, fontWeight: 600, cursor: "pointer" } }, "Batal"),
-                            React.createElement("button", { type: "button", onClick: saveEdit, disabled: saving || !isOnline, style: { padding: "5px 12px", borderRadius: 7, border: 0, background: "#059669", color: "#fff", fontSize: 11.5, fontWeight: 700, cursor: "pointer" } }, saving ? "Menyimpan..." : "💾 Simpan ke Supabase")),
-                        !isAdmin && React.createElement("span", { style: { fontSize: 11, color: "#94a3b8" } }, "🔒 Edit khusus Admin / Warranty Admin"))),
+                            React.createElement("button", { type: "button", onClick: saveEdit, disabled: saving || !isOnline, style: { padding: "5px 12px", borderRadius: 7, border: 0, background: "#047857", color: "#fff", fontSize: 11.5, fontWeight: 700, cursor: "pointer" } }, saving ? "Menyimpan..." : "💾 Simpan ke Supabase")),
+                        !isAdmin && React.createElement("span", { style: { fontSize: 11, color: "#475569" } }, "🔒 Edit khusus Admin / Warranty Admin"))),
                 editing ? (React.createElement(React.Fragment, null,
                     editError && React.createElement("div", { role: "alert", style: { marginBottom: 12, padding: "10px 12px", borderRadius: 9, background: "#fef2f2", border: "1px solid #fecaca", color: "#b91c1c", fontSize: 12, fontWeight: 600, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" } },
                         React.createElement("span", null, editError),
@@ -16135,16 +16135,16 @@ SDLG_REPOSITORY.listClaims = async function () {
                         React.createElement(Pill, { color: confColor }, hm.confidence === 'Direct' ? 'GPS direct' : (hm.confidence === 'Unavailable' ? 'Data belum lengkap' : `${hm.confidence} confidence`))),
                     React.createElement("div", { className: "hm-metrics-grid" },
                         React.createElement("div", { style: { padding: '13px 14px', borderRadius: 10, background: '#eff6ff', border: '1px solid #dbeafe' } },
-                            React.createElement("div", { style: { fontSize: 10, color: '#64748b', fontWeight: 700 } }, hm.confidence === 'Direct' ? 'CURRENT HM (GPS)' : 'ESTIMATED CURRENT HM'),
-                            React.createElement("div", { style: { fontSize: 26, fontWeight: 900, color: hasHmValue ? '#0f172a' : '#94a3b8', marginTop: 5 } },
+                            React.createElement("div", { style: { fontSize: 10, color: '#475569', fontWeight: 700 } }, hm.confidence === 'Direct' ? 'CURRENT HM (GPS)' : 'ESTIMATED CURRENT HM'),
+                            React.createElement("div", { style: { fontSize: 26, fontWeight: 900, color: hasHmValue ? '#0f172a' : '#475569', marginTop: 5 } },
                                 hasHmValue ? `${hm.estimatedHM.toLocaleString('en-US')} hr` : '—'),
-                            React.createElement("div", { style: { fontSize: 10, color: '#64748b', marginTop: 3 } }, hm.confidence === 'Direct' ? `Captured ${hm.gpsCapturedAt || hm.referenceDate || '—'}` : (hm.estimatedHMExact != null ? `≈ ${hm.estimatedHMExact.toLocaleString('en-US')} hr` : 'Belum ada estimasi'))),
+                            React.createElement("div", { style: { fontSize: 10, color: '#475569', marginTop: 3 } }, hm.confidence === 'Direct' ? `Captured ${hm.gpsCapturedAt || hm.referenceDate || '—'}` : (hm.estimatedHMExact != null ? `≈ ${hm.estimatedHMExact.toLocaleString('en-US')} hr` : 'Belum ada estimasi'))),
                         React.createElement("div", { style: { padding: '13px 14px', borderRadius: 10, border: '1px solid #e2e8f0', background: '#fff' } },
-                            React.createElement("div", { style: { fontSize: 10, color: '#64748b', fontWeight: 700 } }, "BASIS"),
+                            React.createElement("div", { style: { fontSize: 10, color: '#475569', fontWeight: 700 } }, "BASIS"),
                             React.createElement("div", { style: { fontSize: 12, fontWeight: 800, color: '#0f172a', marginTop: 6 } }, hm.basis),
-                            React.createElement("div", { style: { fontSize: 10, color: '#64748b', marginTop: 4 } }, hm.note)),
+                            React.createElement("div", { style: { fontSize: 10, color: '#475569', marginTop: 4 } }, hm.note)),
                         React.createElement("div", { style: { padding: '13px 14px', borderRadius: 10, border: '1px solid #e2e8f0', background: '#fff' } },
-                            React.createElement("div", { style: { fontSize: 10, color: '#64748b', fontWeight: 700 } }, "USAGE / EVIDENCE"),
+                            React.createElement("div", { style: { fontSize: 10, color: '#475569', fontWeight: 700 } }, "USAGE / EVIDENCE"),
                             React.createElement("div", { style: { fontSize: 15, fontWeight: 900, color: '#0f172a', marginTop: 6 } }, hm.confidence === 'Direct' ? 'GPS Current' : (hm.rateHpd != null ? `${hm.rateHpd} HM/day` : '—')),
                             React.createElement("div", { style: { fontSize: 10, color: '#64748b', marginTop: 4 } }, hm.confidence === 'Direct' ? `Model GPS: ${hm.gpsModel || '—'}` : (hm.operatingDays != null ? `Oper. days: ${hm.operatingDays} · downtime: ${hm.downtimeDays} d` : 'Belum ada data'))),
                         React.createElement("div", { style: { padding: '13px 14px', borderRadius: 10, border: '1px solid #e2e8f0', background: '#fff' } },

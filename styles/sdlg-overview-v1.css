@@ -69,7 +69,7 @@
 .app-shell:not(:has(.login-screen)) .overview-kpi__label {
   font-size: 11px !important;
   font-weight: 600 !important;
-  color: #64748b !important;
+  color: #475569 !important;
   letter-spacing: 0.04em !important;
   text-transform: uppercase !important;
   margin-bottom: 6px !important;
@@ -85,7 +85,7 @@
 
 .app-shell:not(:has(.login-screen)) .overview-kpi__hint {
   font-size: 11px !important;
-  color: #94a3b8 !important;
+  color: #475569 !important;
   margin-top: 4px !important;
 }
 
@@ -100,7 +100,7 @@
 
 .app-shell:not(:has(.login-screen)) .overview-rate-footnote {
   font-size: 11px !important;
-  color: #94a3b8 !important;
+  color: #475569 !important;
   margin-top: 8px !important;
 }
 

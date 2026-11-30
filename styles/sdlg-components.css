@@ -68,12 +68,12 @@
 }
 
 .sdlg-btn--danger {
-  background-color: var(--sdlg-danger, #ef4444) !important;
+  background-color: var(--sdlg-danger, #b91c1c) !important;
   color: #ffffff !important;
   box-shadow: none !important;
 }
 .sdlg-btn--danger:hover:not(:disabled) {
-  background-color: #dc2626 !important;
+  background-color: #991b1b !important;
   box-shadow: none !important;
   transform: none;
 }
@@ -83,12 +83,12 @@
 }
 
 .sdlg-btn--success {
-  background-color: var(--sdlg-success, #10b981) !important;
+  background-color: var(--sdlg-success, #047857) !important;
   color: #ffffff !important;
   box-shadow: none !important;
 }
 .sdlg-btn--success:hover:not(:disabled) {
-  background-color: #059669 !important;
+  background-color: #065f46 !important;
   box-shadow: none !important;
   transform: none;
 }
@@ -150,13 +150,13 @@
 }
 
 .sdlg-input::placeholder {
-  color: var(--sdlg-text-muted, #64748b);
-  opacity: 0.75;
+  color: var(--sdlg-text-placeholder, #526075);
+  opacity: 1;
 }
 
 .sdlg-input:hover:not(:disabled),
 .sdlg-select:hover:not(:disabled) {
-  border-color: var(--sdlg-text-muted, #64748b);
+  border-color: var(--sdlg-text-muted, #475569);
 }
 
 .sdlg-input:focus,
@@ -170,7 +170,7 @@
   -webkit-appearance: none;
   -moz-appearance: none;
   padding-right: 32px;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
   background-repeat: no-repeat;
   background-position: right 10px center;
   cursor: pointer;
@@ -213,7 +213,7 @@
   background-color: var(--sdlg-surface-muted, #f8fafc);
   font-size: var(--sdlg-font-size-xs, 0.75rem);
   font-weight: var(--sdlg-font-weight-semibold, 600);
-  color: var(--sdlg-text-muted, #64748b);
+  color: var(--sdlg-text-muted, #475569);
   text-align: left;
   padding: var(--sdlg-spacing-3, 12px);
   border-bottom: 1px solid var(--sdlg-border, #e2e8f0);

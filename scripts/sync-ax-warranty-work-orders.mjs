@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import fs from 'node:fs/promises';
+import path from 'node:path';
 
 const supabaseUrl = process.env.SUPABASE_URL?.replace(/\/$/, '');
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -7,15 +8,21 @@ if (!supabaseUrl || !serviceRoleKey) {
   throw new Error('SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required');
 }
 
+const explicitSeedFile = process.env.AX_SEED_FILE ? path.resolve(process.env.AX_SEED_FILE) : null;
 const seedDir = new URL('../supabase/seed/ax_warranty_work_orders.parts/', import.meta.url);
 let names = [];
-try {
-  names = (await fs.readdir(seedDir)).filter((name) => /^\d+\.json$/i.test(name)).sort();
-} catch {}
+if (!explicitSeedFile) {
+  try {
+    names = (await fs.readdir(seedDir)).filter((name) => /^\d+\.json$/i.test(name)).sort();
+  } catch {}
+}
 
 let seed;
 let records;
-if (names.length) {
+if (explicitSeedFile) {
+  seed = JSON.parse(await fs.readFile(explicitSeedFile, 'utf8'));
+  records = Array.isArray(seed.records) ? seed.records : [];
+} else if (names.length) {
   const parts = [];
   for (const name of names) {
     const part = JSON.parse(await fs.readFile(new URL(name, seedDir), 'utf8'));
@@ -34,6 +41,22 @@ if (names.length) {
   const seedPath = new URL('../supabase/seed/ax_warranty_work_orders.json', import.meta.url);
   seed = JSON.parse(await fs.readFile(seedPath, 'utf8'));
   records = Array.isArray(seed.records) ? seed.records : [];
+}
+
+if (
+  seed?.synthetic === true ||
+  /synthetic/i.test(String(seed?.source_name ?? '')) ||
+  records.some(
+    (row) =>
+      row?.source_payload?.synthetic === true ||
+      /synthetic/i.test(String(row?.delivery_name ?? '')) ||
+      /synthetic/i.test(String(row?.custodian ?? '')) ||
+      /^SYNTH/i.test(String(row?.serial_no ?? ''))
+  )
+) {
+  throw new Error(
+    'Refusing to sync synthetic AX fixture data to Supabase. Supply a private out-of-band export via AX_SEED_FILE.'
+  );
 }
 
 const expected = Number(seed.record_count ?? records.length);

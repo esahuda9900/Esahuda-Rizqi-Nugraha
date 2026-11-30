@@ -18,17 +18,19 @@ jobs:
     timeout-minutes: 20
     env:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_AGE_PUBLIC_KEY: ${{ secrets.BACKUP_AGE_PUBLIC_KEY }}
       PGSSLMODE: require
       PGCONNECT_TIMEOUT: '15'
       PGOPTIONS: '-c statement_timeout=0'
     steps:
-      - name: Validate connection configuration
+      - name: Validate backup and encryption configuration
         shell: bash
         run: |
           set -euo pipefail
-          # Never trace commands or print the connection URI.
+          # Never trace commands or print credentials, connection URIs, or keys.
           python3 - <<'PY'
           import os
+          import re
           from urllib.parse import urlsplit, parse_qs
 
           def fail(message):
@@ -60,26 +62,48 @@ jobs:
               'host', 'hostaddr', 'port', 'user', 'password', 'dbname', 'service'
           )):
               fail('Connection overrides in URI query parameters are forbidden.')
-          print('Database connection configuration validated.')
+
+          age_pub = os.environ.get('BACKUP_AGE_PUBLIC_KEY', '')
+          if not age_pub or age_pub != age_pub.strip():
+              fail('BACKUP_AGE_PUBLIC_KEY is missing or has surrounding whitespace. Plaintext fallback is forbidden.')
+          if age_pub.startswith('AGE-SECRET-KEY-'):
+              fail('BACKUP_AGE_PUBLIC_KEY must be a public recipient (age1...), never a private decryption key.')
+          if not re.fullmatch(r'age1[0-9a-z]{58}', age_pub):
+              fail('BACKUP_AGE_PUBLIC_KEY is not a valid age X25519 public recipient (expected age1...).')
+
+          print('Database connection and AGE encryption recipient configuration validated.')
           PY
 
-      - name: Prepare backup directory
+      - name: Install AGE encryption tool
         shell: bash
         run: |
           set -euo pipefail
-          install -d -m 700 "$GITHUB_WORKSPACE/backup"
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends age
+          age --version
 
-      - name: Dump application schema and data
+      - name: Prepare restricted temporary directories
         shell: bash
         run: |
           set -euo pipefail
-          # One PostgreSQL 17 archive: one consistent schema/data snapshot.
+          umask 077
+          rm -rf "$RUNNER_TEMP/backup-raw" "$RUNNER_TEMP/backup-upload" "$RUNNER_TEMP/backup-bundle.tar.gz"
+          install -d -m 700 "$RUNNER_TEMP/backup-raw"
+          install -d -m 700 "$RUNNER_TEMP/backup-upload"
+
+      - name: Dump application schemas (public and private only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          # One PostgreSQL 17 archive: one consistent snapshot of public + private schemas only.
+          # Explicitly excludes auth, storage (metadata and objects), Edge Functions, realtime,
+          # extensions, supabase_migrations, and global roles.
           docker run --rm \
             --env SUPABASE_DB_URL \
             --env PGSSLMODE \
             --env PGCONNECT_TIMEOUT \
             --env PGOPTIONS \
-            --volume "$GITHUB_WORKSPACE/backup:/backup" \
+            --volume "$RUNNER_TEMP/backup-raw:/backup" \
             postgres:17 \
             sh -eu -c '
               umask 077
@@ -97,30 +121,142 @@ jobs:
                 --file=/backup/application_data.sql /backup/application.dump
               test -s /backup/application_schema.sql
               test -s /backup/application_data.sql
+              cd /backup
+              sha256sum application.dump application_schema.sql application_data.sql \
+                archive-list.txt > SHA256SUMS.raw.txt
+              sha256sum --check SHA256SUMS.raw.txt >/dev/null
             '
 
-      - name: Create manifest and verify checksums
+      - name: Compress and encrypt backup with AGE (mandatory, no plaintext fallback)
         shell: bash
         run: |
           set -euo pipefail
-          cd "$GITHUB_WORKSPACE/backup"
-          printf 'project_ref=%s\ncreated_utc=%s\nscope=%s\n' \
-            'frqvelcreczmnofldrga' "$(date -u +%FT%TZ)" \
-            'public,private application schemas/data; excludes Auth, Storage and global roles' \
-            > manifest.txt
-          sha256sum application.dump application_schema.sql application_data.sql \
-            archive-list.txt manifest.txt > SHA256SUMS.txt
-          sha256sum --check SHA256SUMS.txt
+          umask 077
+          RAW_DIR="$RUNNER_TEMP/backup-raw"
+          UPLOAD_DIR="$RUNNER_TEMP/backup-upload"
+          BUNDLE_PATH="$RUNNER_TEMP/backup-bundle.tar.gz"
+          ARCHIVE_NAME="sdlg-application-backup-${GITHUB_RUN_ID}.tar.gz.age"
+          ENCRYPTED_PATH="${UPLOAD_DIR}/${ARCHIVE_NAME}"
 
-      - name: Upload verified application backup
+          tar -C "$RAW_DIR" -czf "$BUNDLE_PATH" \
+            application.dump \
+            application_schema.sql \
+            application_data.sql \
+            archive-list.txt \
+            SHA256SUMS.raw.txt
+          test -s "$BUNDLE_PATH"
+
+          # Encrypt exclusively to the offline-held AGE public recipient.
+          age -r "$BACKUP_AGE_PUBLIC_KEY" -o "$ENCRYPTED_PATH" "$BUNDLE_PATH"
+          test -s "$ENCRYPTED_PATH"
+
+          # Immediately remove plaintext staging files before manifest/upload.
+          sudo rm -rf "$RAW_DIR" "$BUNDLE_PATH"
+
+          # Write non-sensitive manifest documenting exact scope and exclusions.
+          cat > "${UPLOAD_DIR}/manifest.txt" <<EOF
+          project_ref=frqvelcreczmnofldrga
+          created_utc=$(date -u +%FT%TZ)
+          github_run_id=${GITHUB_RUN_ID}
+          archive_file=${ARCHIVE_NAME}
+          encryption=age-x25519
+          backup_tier=tier1_application_db_snapshot
+          included_schemas=public,private
+          excluded_components=auth_schema_and_state,storage_metadata_and_objects,edge_functions_source_and_secrets,realtime,extensions,supabase_migrations,global_roles,project_configuration
+          EOF
+
+          # Checksums cover ONLY encrypted archive and non-sensitive manifest.
+          (
+            cd "$UPLOAD_DIR"
+            sha256sum "$ARCHIVE_NAME" manifest.txt > SHA256SUMS.txt
+            sha256sum --check SHA256SUMS.txt
+          )
+
+      - name: Strict pre-upload validation gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$RUNNER_TEMP/backup-upload" "sdlg-application-backup-${GITHUB_RUN_ID}.tar.gz.age" <<'PY'
+          import os
+          import sys
+          import subprocess
+
+          upload_dir, expected_archive = sys.argv[1], sys.argv[2]
+          allowed_files = {expected_archive, 'manifest.txt', 'SHA256SUMS.txt'}
+          forbidden_suffixes = (
+              '.sql', '.dump', '.bak', '.tar', '.gz', '.tgz', '.zip',
+              '.csv', '.json', '.key', '.pem', '.env', '.txt.raw'
+          )
+
+          if not os.path.isdir(upload_dir):
+              raise SystemExit('Upload staging directory is missing.')
+
+          entries = []
+          for root, dirs, files in os.walk(upload_dir):
+              if dirs:
+                  raise SystemExit(f'Unexpected subdirectories in upload staging: {dirs}')
+              for name in files:
+                  entries.append(name)
+
+          entry_set = set(entries)
+          if entry_set != allowed_files:
+              raise SystemExit(
+                  f'Pre-upload validation failed. Expected exactly {sorted(allowed_files)}, '
+                  f'found {sorted(entry_set)}.'
+              )
+
+          for name in entries:
+              lower = name.lower()
+              if any(lower.endswith(suf) for suf in forbidden_suffixes):
+                  raise SystemExit(f'Forbidden plaintext or unencrypted file detected: {name}')
+              full = os.path.join(upload_dir, name)
+              if not os.path.isfile(full) or os.path.islink(full):
+                  raise SystemExit(f'Invalid file entry: {name}')
+              if os.path.getsize(full) == 0:
+                  raise SystemExit(f'Empty artifact file rejected: {name}')
+
+          # Verify encrypted archive begins with AGE v1 header and is not plaintext PostgreSQL/gzip.
+          archive_path = os.path.join(upload_dir, expected_archive)
+          with open(archive_path, 'rb') as fh:
+              header = fh.read(64)
+          if not header.startswith(b'age-encryption.org/v1\n'):
+              raise SystemExit('Encrypted archive failed AGE header verification.')
+          if b'PGDMP' in header or b'PostgreSQL database dump' in header or header.startswith(b'\x1f\x8b'):
+              raise SystemExit('Unencrypted database or gzip payload detected in archive.')
+
+          # Verify manifest and checksum files contain no database dump markers or private keys.
+          for text_name in ('manifest.txt', 'SHA256SUMS.txt'):
+              with open(os.path.join(upload_dir, text_name), 'rb') as fh:
+                  blob = fh.read()
+              for marker in (b'PGDMP', b'PostgreSQL database dump', b'AGE-SECRET-KEY-', b'postgresql://', b'postgres://'):
+                  if marker in blob:
+                      raise SystemExit(f'Sensitive marker detected in {text_name}.')
+
+          # Verify checksums against the encrypted archive and manifest.
+          subprocess.run(
+              ['sha256sum', '--check', 'SHA256SUMS.txt'],
+              cwd=upload_dir,
+              check=True,
+          )
+          print('Strict pre-upload validation PASSED (encrypted archive, manifest, and checksums verified).')
+          PY
+
+      - name: Upload verified encrypted application backup
         uses: actions/upload-artifact@v4
         with:
           name: sdlg-application-backup-${{ github.run_id }}
-          path: backup/
+          path: ${{ runner.temp }}/backup-upload/
           if-no-files-found: error
           retention-days: 7
 
-      - name: Clean runner files
+      - name: Best-effort cleanup of runner temporary files
         if: always()
         shell: bash
-        run: sudo rm -rf "$GITHUB_WORKSPACE/backup"
+        run: |
+          # Best-effort removal of temporary files on the ephemeral runner.
+          # Ephemeral VM storage cleanup is not guaranteed forensic secure erasure.
+          sudo rm -rf \
+            "$RUNNER_TEMP/backup-raw" \
+            "$RUNNER_TEMP/backup-bundle.tar.gz" \
+            "$RUNNER_TEMP/backup-upload" \
+            "$GITHUB_WORKSPACE/backup"

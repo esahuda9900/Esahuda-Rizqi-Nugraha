@@ -2,7 +2,7 @@ name: Browser Auth E2E
 
 # Authenticated journey against Cloudflare production.
 # Requires secrets: E2E_TEST_EMAIL, E2E_TEST_PASSWORD
-# Recommended account: tes123@gmail.com (role warranty_admin)
+# Recommended account: dedicated warranty_admin test account (configured via GitHub Secrets)
 
 on:
   workflow_dispatch:
@@ -53,10 +53,10 @@ jobs:
           if [ -z "${E2E_TEST_EMAIL:-}" ] || [ -z "${E2E_TEST_PASSWORD:-}" ]; then
             echo 'Missing secrets E2E_TEST_EMAIL / E2E_TEST_PASSWORD.'
             echo 'Add them in GitHub → Settings → Secrets and variables → Actions.'
-            echo 'Recommended: E2E_TEST_EMAIL=tes123@gmail.com (warranty_admin).'
+            echo 'Recommended: configure a dedicated warranty_admin test account in E2E_TEST_EMAIL.'
             exit 1
           fi
-          echo "E2E email configured: ${E2E_TEST_EMAIL}"
+          echo 'E2E test credentials configured (email redacted).'
 
       - name: Run authenticated browser E2E (Cloudflare production)
         env:

@@ -33,7 +33,7 @@ h3, .section-title {
   letter-spacing: -0.01em !important;
 }
 .page-sub, .section-sub, .brand-sub, .metric-label {
-  color: var(--ui-muted, var(--sdlg-muted, #64748b)) !important;
+  color: var(--ui-muted, var(--sdlg-muted, #475569)) !important;
 }
 
 button, [role="button"], a, .nav-btn, .icon-btn, .metric-card,
@@ -45,14 +45,7 @@ input, select, textarea, .claim-row {
     box-shadow 0.15s ease !important;
 }
 
-/* Header flat */
-.app-shell:not(:has(.login-screen)) :is(.topbar, header:not(:is(section, article, aside, main, .card, .card-pad) header)) {
-  background: var(--ui-surface, #fff) !important;
-  border-bottom: 1px solid var(--ui-border, #e2e8f0) !important;
-  box-shadow: none !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-}
+/* Header background & border are governed by sdlg-industrial-theme.css (Deep Navy) */
 
 .app-shell:not(:has(.login-screen)) .nav-scroll {
   gap: 2px !important;
@@ -67,7 +60,7 @@ input, select, textarea, .claim-row {
   font-size: 12.5px !important;
   font-weight: 600 !important;
   padding: 7px 12px !important;
-  color: var(--ui-muted, #64748b) !important;
+  color: var(--ui-muted, #475569) !important;
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
@@ -104,7 +97,7 @@ input, select, textarea, .claim-row {
 }
 
 /* Cards — no lift */
-.app-shell:not(:has(.login-screen)) :is(.card, .card-pad, .metric-card, [class$="-card"], [class*="-card "]):where(:not(#sdlg-tracking-panel, .sdlg-fin-summary-card)) {
+.app-shell:not(:has(.login-screen)) :is(.card, .card-pad, .metric-card, [class$="-card"], [class*="-card "]):where(:not(#sdlg-tracking-panel, .sdlg-fin-summary-card, .sdlg-sla-gauge-card)) {
   border: 1px solid var(--ui-border, #e2e8f0) !important;
   border-radius: var(--ui-radius-card, 12px) !important;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03) !important;
@@ -112,7 +105,7 @@ input, select, textarea, .claim-row {
   isolation: isolate;
 }
 
-.app-shell:not(:has(.login-screen)) :is(.card, .card-pad, .metric-card, [class$="-card"], [class*="-card "]):where(:not(#sdlg-tracking-panel, .sdlg-fin-summary-card)):hover {
+.app-shell:not(:has(.login-screen)) :is(.card, .card-pad, .metric-card, [class$="-card"], [class*="-card "]):where(:not(#sdlg-tracking-panel, .sdlg-fin-summary-card, .sdlg-sla-gauge-card)):hover {
   border-color: var(--ui-border-strong, #cbd5e1) !important;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
   transform: none !important;
@@ -220,7 +213,7 @@ input, select, textarea, .claim-row {
 
 .app-shell:not(:has(.login-screen)) :is(thead th, th, .claims-table-head) {
   background: var(--ui-surface-muted, #f8fafc) !important;
-  color: var(--ui-muted, #64748b) !important;
+  color: var(--ui-muted, #475569) !important;
   font-size: 11px !important;
   font-weight: 650 !important;
   letter-spacing: 0.04em !important;

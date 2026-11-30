@@ -36,8 +36,8 @@ One golden table `public.customers` that all apps link to:
    - Strip legal-entity tokens **PT / CV / MR / MRS / MS / HJ / HAJI / H** from **both ends**
    - Collapse whitespace / hyphens, keep A-Z0-9 only
    - Examples that are equivalent:
-     - `CV. WEN WEN LESTARI` ↔ `WEN-WEN LESTARI CV.` → `WENWENLESTARI`
-     - `PT. INDO TRAKTOR UTAMA` ↔ `INDO TRAKTOR UTAMA PT.` → `INDOTRAKTORUTAMA`
+     - `CV. EXAMPLE MAJU JAYA` ↔ `EXAMPLE-MAJU JAYA CV.` → `EXAMPLEMAJUJAYA`
+     - `PT. EXAMPLE TRAKTOR UTAMA` ↔ `EXAMPLE TRAKTOR UTAMA PT.` → `EXAMPLETRAKTORUTAMA`
 2. Match AX delivery/custodian/name → existing master → set `customer_code`.
 3. Insert master for AX accounts with no name match.
 4. Claim text without FK → match/insert → set `claims.customer_id`.
@@ -49,12 +49,12 @@ Save was blocked when form source had `CV. NAME` and master/parse had `NAME CV.`
 ## Still open
 
 1. **Machines backfill** — set `machines.customer_id` from name/source/AX serial chain (weak matches forbidden).
-2. **Near-duplicate merge** (manual review):
-   - `PT. ADIMULIA AGRO LESTARI` vs `PT. ADIMULIA AGROLESTARI`
-   - `I KETUT WIDANA` vs `MR. I KETUT WIDANA`
-   - `MR. FAUZIMAH SE` vs `FAUZIMAH, SE`
-   - `MRS. FITRI UTAMI` vs `HJ. FITRI UTAMI`
-   - `MR. BUDIMAN` vs `H. BUDIMAN`
+2. **Near-duplicate merge** (manual review — illustrative synthetic patterns; check live `public.customers` for active candidates):
+   - `PT. EXAMPLE AGRO LESTARI` vs `PT. EXAMPLE AGROLESTARI` (compound spacing)
+   - `EXAMPLE PERSON A` vs `MR. EXAMPLE PERSON A` (leading honorific)
+   - `MR. EXAMPLE PERSON B SE` vs `EXAMPLE PERSON B, SE` (honorific + comma/degree suffix)
+   - `MRS. EXAMPLE PERSON C` vs `HJ. EXAMPLE PERSON C` (alternate honorific prefix)
+   - `MR. EXAMPLE PERSON D` vs `H. EXAMPLE PERSON D` (alternate honorific prefix)
 3. Optional `customer_aliases` table for historical spellings.
 4. Master Data UI: search beyond 200 rows; show code + linked counts.
 5. **Total Amount mis-parse** — when source shows `¥-` placeholders, parser must not adopt serial-suffix numbers (e.g. `0.611152` from SN). Track separately from customer lock.

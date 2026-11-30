@@ -28,14 +28,33 @@
   --sdlg-scrim: rgba(15, 23, 42, 0.4);
 
   /* ==================================================================
-     2. COLOR PALETTE — Typography
+     2. COLOR PALETTE — Typography (WCAG 2.2 AA 3-Tier Light Hierarchy)
+        Primary  #0f172a → 17.74:1 on #ffffff / 16.53:1 on #f6f8fb
+        Secondary #334155 → 10.34:1 on #ffffff /  9.64:1 on #f6f8fb
+        Muted    #475569 →  7.58:1 on #ffffff /  7.06:1 on #f6f8fb
+        Placeholder #526075 → 6.29:1 on #ffffff / 5.86:1 on #f6f8fb
      ================================================================== */
   --sdlg-text: #0f172a;
   --sdlg-text-main: var(--sdlg-text);
   --sdlg-text-secondary: #334155;
-  --sdlg-text-muted: #64748b;
+  --sdlg-text-muted: #475569;
+  --sdlg-text-placeholder: #526075;
   --sdlg-muted: var(--sdlg-text-muted);
-  --sdlg-muted-strong: #475569;
+  --sdlg-muted-strong: #334155;
+
+  /* ==================================================================
+     2b. COLOR PALETTE — Dark Navy Surfaces & Typography
+        Primary  #f8fafc → 17.07:1 on #0f172a
+        Secondary #e2e8f0 → 14.37:1 on #0f172a
+        Muted    #cbd5e1 → 11.79:1 on #0f172a / 9.21:1 on #1e293b
+     ================================================================== */
+  --sdlg-dark-bg: #0b1222;
+  --sdlg-dark-surface: #0f172a;
+  --sdlg-dark-surface-elevated: #172542;
+  --sdlg-dark-border: rgba(255, 255, 255, 0.14);
+  --sdlg-dark-text: #f8fafc;
+  --sdlg-dark-text-secondary: #e2e8f0;
+  --sdlg-dark-text-muted: #cbd5e1;
 
   /* ==================================================================
      3. COLOR PALETTE — Brand Primary (Indigo Tech)
@@ -61,30 +80,38 @@
   --sdlg-primary-900: #1e3a8a;
 
   /* ==================================================================
-     4–7. Status colors
+     4–7. Semantic Status Colors (WCAG 2.2 AA Verified ≥ 4.5:1)
      ================================================================== */
-  --sdlg-success: #10b981;
+  --sdlg-success: #047857;
+  --sdlg-success-text: #065f46;
   --sdlg-success-soft: #ecfdf5;
   --sdlg-success-bg: var(--sdlg-success-soft);
   --sdlg-success-border: #a7f3d0;
-  --sdlg-success-glow: rgba(16, 185, 129, 0.22);
+  --sdlg-success-glow: rgba(4, 120, 87, 0.22);
 
-  --sdlg-warning: #d97706;
+  --sdlg-warning: #b45309;
+  --sdlg-warning-text: #92400e;
   --sdlg-warning-soft: #fffbeb;
   --sdlg-warning-bg: var(--sdlg-warning-soft);
   --sdlg-warning-border: #fde68a;
-  --sdlg-warning-glow: rgba(245, 158, 11, 0.22);
+  --sdlg-warning-glow: rgba(180, 83, 9, 0.22);
 
-  --sdlg-danger: #ef4444;
+  --sdlg-danger: #b91c1c;
+  --sdlg-danger-text: #991b1b;
   --sdlg-danger-soft: #fef2f2;
   --sdlg-danger-bg: var(--sdlg-danger-soft);
   --sdlg-danger-border: #fca5a5;
-  --sdlg-danger-glow: rgba(239, 68, 68, 0.22);
+  --sdlg-danger-glow: rgba(185, 28, 28, 0.22);
 
-  --sdlg-neutral: #64748b;
+  --sdlg-info: #1d4ed8;
+  --sdlg-info-text: #1e40af;
+  --sdlg-info-soft: #eff6ff;
+  --sdlg-info-border: #bfdbfe;
+
+  --sdlg-neutral: #475569;
   --sdlg-neutral-soft: #f1f5f9;
   --sdlg-neutral-bg: var(--sdlg-neutral-soft);
-  --sdlg-neutral-border: #e2e8f0;
+  --sdlg-neutral-border: #cbd5e1;
 
   --sdlg-neutral-50: #f8fafc;
   --sdlg-neutral-100: #f1f5f9;
@@ -97,12 +124,60 @@
   --sdlg-neutral-800: #1e293b;
   --sdlg-neutral-900: #0f172a;
 
+  /* Workflow Status Palette (11 Statuses — WCAG 2.2 AA on tinted & light surfaces) */
+  --sdlg-status-draft-fg: #92400e;
+  --sdlg-status-draft-bg: #fef3c7;
+  --sdlg-status-admin-fg: #9a3412;
+  --sdlg-status-admin-bg: #ffedd5;
+  --sdlg-status-submitted-fg: #1d4ed8;
+  --sdlg-status-submitted-bg: #dbeafe;
+  --sdlg-status-claimed-fg: #1e40af;
+  --sdlg-status-claimed-bg: #dbeafe;
+  --sdlg-status-audit-fg: #4338ca;
+  --sdlg-status-audit-bg: #e0e7ff;
+  --sdlg-status-approved-fg: #065f46;
+  --sdlg-status-approved-bg: #d1fae5;
+  --sdlg-status-rejected-fg: #b91c1c;
+  --sdlg-status-rejected-bg: #fee2e2;
+  --sdlg-status-billing-fg: #155e75;
+  --sdlg-status-billing-bg: #cffafe;
+  --sdlg-status-paid-fg: #166534;
+  --sdlg-status-paid-bg: #dcfce7;
+  --sdlg-status-completed-fg: #115e59;
+  --sdlg-status-completed-bg: #ccfbf1;
+  --sdlg-status-hold-fg: #6d28d9;
+  --sdlg-status-hold-bg: #ede9fe;
+
   --sdlg-accent: #f59e0b;
+  --sdlg-accent-ink: #0f172a;
   --sdlg-accent-soft: #fff8eb;
-  --sdlg-accent-cyan: #06b6d4;
-  --sdlg-accent-indigo: #6366f1;
-  --sdlg-accent-purple: #8b5cf6;
-  --sdlg-accent-teal: #14b8a6;
+  --sdlg-accent-cyan: #155e75;
+  --sdlg-accent-indigo: #4338ca;
+  --sdlg-accent-purple: #6d28d9;
+  --sdlg-accent-teal: #115e59;
+
+  /* Compatibility Aliases for sdlg-ux-polish-v3.css */
+  --color-text: var(--sdlg-text);
+  --color-text-secondary: var(--sdlg-text-secondary);
+  --color-text-disabled: var(--sdlg-text-muted);
+  --color-surface: var(--sdlg-surface);
+  --color-surface-muted: var(--sdlg-surface-muted);
+  --color-border: var(--sdlg-border);
+  --color-border-strong: var(--sdlg-border-strong);
+  --color-primary: var(--sdlg-primary-strong);
+  --color-primary-hover: var(--sdlg-primary-800);
+  --color-primary-subtle: var(--sdlg-primary-soft);
+  --color-primary-muted: var(--sdlg-primary-border);
+  --color-success: var(--sdlg-success);
+  --color-success-soft: var(--sdlg-success-soft);
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --dur-fast: 0.15s;
+  --dur-base: 0.2s;
+  --shadow-xs: var(--sdlg-shadow-xs);
+  --shadow-glow: var(--sdlg-ring);
+  --radius-xs: var(--sdlg-radius-xs);
 
   /* Typography */
   --sdlg-font-family: "Plus Jakarta Sans", "IBM Plex Sans", -apple-system, BlinkMacSystemFont,

@@ -47,19 +47,19 @@
 
   function statusColor(s) {
     var map = {
-      Draft: '#f59e0b',
-      'Submitted to Warranty Admin': '#f97316',
-      'Submitted to SDLG': '#3b82f6',
-      'Claimed to SDLG': '#3b82f6',
-      'SDLG Audit': '#6366f1',
-      Approved: '#10b981',
-      Rejected: '#ef4444',
-      Billing: '#0891b2',
-      Paid: '#16a34a',
-      Completed: '#0f766e',
-      'On Hold': '#8b5cf6'
+      Draft: '#92400e',
+      'Submitted to Warranty Admin': '#9a3412',
+      'Submitted to SDLG': '#1d4ed8',
+      'Claimed to SDLG': '#1e40af',
+      'SDLG Audit': '#4338ca',
+      Approved: '#065f46',
+      Rejected: '#b91c1c',
+      Billing: '#155e75',
+      Paid: '#166534',
+      Completed: '#115e59',
+      'On Hold': '#6d28d9'
     };
-    return map[s] || '#64748b';
+    return map[s] || '#475569';
   }
 
   var api = {

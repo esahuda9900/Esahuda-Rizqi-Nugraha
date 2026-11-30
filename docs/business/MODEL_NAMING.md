@@ -38,7 +38,7 @@ Policy table has: `T < 3 t` | `3 t <= T <= 5 t` | `5 t < T < 6 t` | `T >= 7 t`.
 
 ## Serial vs Indent
 
-- **Chassis serial** (`VLGL968FES0620769`): match by suffix6 + model token; prefix letter ≈ family.
+- **Chassis serial** (`VLGL968F[SYNTH0001]`, synthetic example): match by suffix6 + model token; prefix letter ≈ family.
 - **Indent No.**: configuration string (engine brand, emission, hydraulics…) — not the same as VIN.
 
 ## Quick checks
