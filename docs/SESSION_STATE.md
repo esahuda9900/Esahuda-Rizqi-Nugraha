@@ -1,4 +1,4 @@
-# SESSION_STATE — 2026-12-05
+# SESSION_STATE — 2026-12-06
 
 ## Production baseline
 - Main production remains the legacy index.html -> app.html application.
@@ -6,7 +6,7 @@
 - Latest successful deploy via static.yml is the 2026-12-04 health check update. No open issues.
 - Claims count: 604 (2 archived).
 
-## Current health (2026-12-05 monitoring)
+## Current health (2026-12-06 monitoring)
 - Supabase project ACTIVE_HEALTHY. Claims total 604 (2 archived). Stable from previous check. No critical data anomalies.
 - Logs: no recent critical errors or timeouts in the last 24 hours. Previous minor postgrest timeouts noted but not recurring.
 - Backup workflow (sdlg-supabase-backup.yml) still failing on schedule (password authentication failed for user "postgres" — non-critical, known issue).
