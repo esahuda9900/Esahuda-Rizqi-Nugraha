@@ -1,5 +1,7 @@
 # SDLG Warranty Claim System
 
+**Author:** [Esahuda Rizqi Nugraha](https://esahuda9900.github.io/) ([Profil Resmi](https://esahuda9900.github.io/tentang-esahuda-rizqi-nugraha.html))
+
 **Production (sole host):** [GitHub Pages](https://esahuda9900.github.io/Esahuda-Rizqi-Nugraha/)
 
 ```
