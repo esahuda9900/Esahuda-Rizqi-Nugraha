@@ -1,5 +1,5 @@
 /**
- * SDLG Perf Runtime v1.7.1 — claims CSS bust + claim-detail toolbar restore
+ * SDLG Perf Runtime v1.8.1 — CSS bundle guard + SheetJS SRI loader
  */
 (function () {
   'use strict';
@@ -47,7 +47,7 @@
       if (!window.SDLG_REPOSITORY) return false;
       if (typeof window.SDLG_REPOSITORY.listClaimsPage === 'function') return true;
       window.SDLG_REPOSITORY.listClaimsPage = async function (page) {
-        var pageSize = 100;
+        var pageSize = 1000;
         try {
           if (window.SDLG_FOUNDATION && window.SDLG_FOUNDATION.LIMITS && window.SDLG_FOUNDATION.LIMITS.PAGE_SIZE) {
             pageSize = window.SDLG_FOUNDATION.LIMITS.PAGE_SIZE;
@@ -94,6 +94,8 @@
         }
         var s = document.createElement('script');
         s.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+        s.integrity = 'sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT';
+        s.crossOrigin = 'anonymous';
         s.async = true;
         s.setAttribute('data-sdlg-xlsx', '1');
         s.onload = function () { resolve(window.XLSX); };
@@ -120,7 +122,7 @@
   }
 
   window.SDLGPerfRuntime = {
-    version: '1.8.0-clean-perf',
+    version: '1.8.1-clean-perf',
     tryPolyfillListPage: tryPolyfillListPage,
     bustClaimsUiCss: bustClaimsUiCss,
     bustClaimDetailToolbarCss: bustClaimDetailToolbarCss,

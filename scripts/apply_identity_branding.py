@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Apply unified SDLG Warranty Portal brand identity to _site/app.html at Pages build time."""
+"""Apply unified SDLG Warranty Portal brand identity, security headers, CSS bundling, and DB speedups to _site/app.html."""
+import subprocess
 import sys
 from pathlib import Path
 
@@ -9,6 +10,19 @@ if not target.exists():
 
 app = target.read_text(encoding="utf-8", errors="replace")
 
+CSP = (
+    "default-src 'self'; "
+    "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdn.sheetjs.com https://unpkg.com; "
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+    "font-src 'self' https://fonts.gstatic.com data:; "
+    "img-src 'self' data: blob: https://frqvelcreczmnofldrga.supabase.co; "
+    "connect-src 'self' https://frqvelcreczmnofldrga.supabase.co wss://frqvelcreczmnofldrga.supabase.co "
+    "https://cdn.jsdelivr.net https://cdn.sheetjs.com https://unpkg.com; "
+    "object-src 'none'; "
+    "base-uri 'self'; "
+    "form-action 'self';"
+)
+
 replacements = [
     (
         '<title>SDLG Warranty Claim — PT. Indo Traktor Utama</title>\n'
@@ -16,6 +30,10 @@ replacements = [
         '  <meta property="og:title" content="SDLG Warranty Claim — PT. Indo Traktor Utama" />\n'
         '  <meta property="og:description" content="Internal web application for monitoring and managing SDLG warranty claims." />',
         '<meta name="theme-color" content="#0f172a" />\n'
+        '  <meta name="referrer" content="strict-origin-when-cross-origin" />\n'
+        f'  <meta http-equiv="Content-Security-Policy" content="{CSP}" />\n'
+        '  <link rel="preconnect" href="https://frqvelcreczmnofldrga.supabase.co" crossorigin />\n'
+        '  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />\n'
         '  <link rel="apple-touch-icon" href="./styles/sdlg-brand-icon.svg" />\n'
         '  <link rel="manifest" href="./manifest.webmanifest" />\n'
         '  <title>SDLG Warranty Portal | PT Indo Traktor Utama</title>\n'
@@ -136,6 +154,64 @@ replacements = [
         '            setActionCenterLoadError(null);\n'
         '            try { sessionStorage.setItem("sdlg:claims-swr:v1", JSON.stringify({ claims: all, actionRows: _actData, at: Date.now() })); } catch (_e) {}',
     ),
+    (
+        '    const fetchAllRows = useCallback(async (table, select = "*", orderCol = "id") => {\n'
+        '        const PAGE_SIZE = 1000;\n'
+        '        const all = [];\n'
+        '        for (let from = 0;; from += PAGE_SIZE) {\n'
+        '            const result = await runSupabaseRead(() => {\n'
+        '                let q = sdlgSupabase.from(table).select(select).range(from, from + PAGE_SIZE - 1);\n'
+        '                if (orderCol)\n'
+        '                    q = q.order(orderCol, { ascending: true });\n'
+        '                return q;\n'
+        '            });\n'
+        '            if (result?.error)\n'
+        '                throw result.error;\n'
+        '            const rows = result?.data || [];\n'
+        '            all.push(...rows);\n'
+        '            if (rows.length < PAGE_SIZE)\n'
+        '                break;\n'
+        '        }\n'
+        '        return all;\n'
+        '    }, []);',
+        '    const fetchAllRows = useCallback(async (table, select = "*", orderCol = "id") => {\n'
+        '        const PAGE_SIZE = 1000;\n'
+        '        const cacheable = ["branches", "customers", "customer_aliases", "dealers", "models", "parts_master", "machines"].includes(table);\n'
+        '        const cacheKey = `${table}|${select}|${orderCol || ""}`;\n'
+        '        const cache = (window.__SDLG_TABLE_CACHE__ = window.__SDLG_TABLE_CACHE__ || new Map());\n'
+        '        if (cacheable && cache.has(cacheKey)) {\n'
+        '            const hit = cache.get(cacheKey);\n'
+        '            if (hit && (Date.now() - hit.at) < 180000) return hit.rows;\n'
+        '        }\n'
+        '        const fetchPage = async (from, withCount) => {\n'
+        '            const result = await runSupabaseRead(() => {\n'
+        '                let q = sdlgSupabase.from(table).select(select, withCount ? { count: "exact" } : undefined).range(from, from + PAGE_SIZE - 1);\n'
+        '                if (orderCol) q = q.order(orderCol, { ascending: true });\n'
+        '                return q;\n'
+        '            });\n'
+        '            if (result?.error) throw result.error;\n'
+        '            return result;\n'
+        '        };\n'
+        '        const first = await fetchPage(0, true);\n'
+        '        const all = [...(first?.data || [])];\n'
+        '        const total = typeof first?.count === "number" ? first.count : null;\n'
+        '        if (total !== null && total > PAGE_SIZE) {\n'
+        '            const offsets = [];\n'
+        '            for (let from = PAGE_SIZE; from < total; from += PAGE_SIZE) offsets.push(from);\n'
+        '            const pages = await Promise.all(offsets.map((o) => fetchPage(o, false)));\n'
+        '            for (const p of pages) all.push(...(p?.data || []));\n'
+        '        } else if (all.length === PAGE_SIZE) {\n'
+        '            for (let from = PAGE_SIZE;; from += PAGE_SIZE) {\n'
+        '                const next = await fetchPage(from, false);\n'
+        '                const rows = next?.data || [];\n'
+        '                all.push(...rows);\n'
+        '                if (rows.length < PAGE_SIZE) break;\n'
+        '            }\n'
+        '        }\n'
+        '        if (cacheable) cache.set(cacheKey, { rows: all, at: Date.now() });\n'
+        '        return all;\n'
+        '    }, []);',
+    ),
 ]
 
 applied = 0
@@ -161,5 +237,37 @@ print(f"Identity branding applied to {target}: {applied} update(s)")
 styles_dir = target.parent / "styles"
 bundler = Path(__file__).resolve().parent / "build-css-bundles.py"
 if styles_dir.is_dir() and bundler.exists():
-    import subprocess
     subprocess.run([sys.executable, str(bundler), str(styles_dir)], check=True)
+
+index_target = target.parent / "index.html"
+if index_target.exists():
+    idx_html = index_target.read_text(encoding="utf-8", errors="replace")
+    idx_applied = 0
+    if "Content-Security-Policy" not in idx_html:
+        for anchor in (
+            '<meta http-equiv="X-Content-Type-Options" content="nosniff" />',
+            '<meta name="viewport" content="width=device-width, initial-scale=1" />',
+        ):
+            if anchor in idx_html:
+                idx_html = idx_html.replace(
+                    anchor,
+                    anchor + f'\n  <meta http-equiv="Content-Security-Policy" content="{CSP}" />',
+                    1,
+                )
+                idx_applied += 1
+                break
+    if 'frqvelcreczmnofldrga.supabase.co" crossorigin' not in idx_html:
+        old_p = '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+        if old_p in idx_html:
+            idx_html = idx_html.replace(
+                old_p,
+                old_p
+                + '\n  <link rel="preconnect" href="https://frqvelcreczmnofldrga.supabase.co" crossorigin>'
+                + '\n  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>'
+                + '\n  <link rel="prefetch" href="./app.html" />',
+                1,
+            )
+            idx_applied += 1
+    if idx_applied:
+        index_target.write_text(idx_html, encoding="utf-8")
+        print(f"Security & preconnect applied to {index_target}: {idx_applied} update(s)")
