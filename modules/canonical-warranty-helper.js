@@ -333,9 +333,20 @@
     }
   }, true);
 
-  if (typeof MutationObserver !== 'undefined' && document.body) {
-    var obs = new MutationObserver(schedule);
-    obs.observe(document.body, { childList: true, subtree: true });
+  if (typeof MutationObserver !== 'undefined') {
+    var obsTarget = document.getElementById('root') || document.body;
+    if (obsTarget) {
+      var obs = new MutationObserver(function (mutations) {
+        if (!document.querySelector('#sdlg-copy-all, .sdlg-field-card, [data-sdlg-input-helper]')) return;
+        for (var i = 0; i < mutations.length; i++) {
+          if (mutations[i].addedNodes && mutations[i].addedNodes.length > 0) {
+            schedule();
+            break;
+          }
+        }
+      });
+      obs.observe(obsTarget, { childList: true, subtree: true });
+    }
   }
 
   if (document.readyState === 'loading') {

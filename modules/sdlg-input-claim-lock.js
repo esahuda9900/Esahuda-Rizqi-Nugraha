@@ -568,6 +568,7 @@
   }
 
   function applyLockToDom() {
+    if (!document.querySelector('#sdlg-copy-all, [data-sdlg-input-helper], .sdlg-field-card')) return;
     var liveClaim = (root && root.__SDLG_LIVE_CLAIM__) || null;
     var controls = findLocationControls();
     if (!controls.length) return;
@@ -622,6 +623,7 @@
     // Observer for dynamic rendering in React (scoped to #root if present)
     if (typeof MutationObserver !== 'undefined') {
       var observer = new MutationObserver(function (mutations) {
+        if (!document.querySelector('#sdlg-copy-all, [data-sdlg-input-helper], .sdlg-field-card')) return;
         var shouldCheck = false;
         for (var i = 0; i < mutations.length; i++) {
           if (mutations[i].addedNodes && mutations[i].addedNodes.length > 0) {

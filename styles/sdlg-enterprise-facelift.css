@@ -1018,3 +1018,16 @@ html body .app-shell:not(:has(.login-screen)) .page {
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   10. OFF-SCREEN LIST VIRTUALIZATION (v2.5)
+   Skips layout/paint for off-screen claim rows & master unit cards.
+   ========================================================================== */
+html body .app-shell:not(:has(.login-screen)) .claims-list > .claim-row.sdlg-claim-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 92px;
+}
+html body .app-shell:not(:has(.login-screen)) .master-unit-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 230px;
+}

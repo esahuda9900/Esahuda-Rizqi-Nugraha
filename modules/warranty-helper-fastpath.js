@@ -106,11 +106,13 @@
   }, true);
 
   if (typeof MutationObserver !== 'undefined') {
+    var obsRoot = document.getElementById('root') || document.body || document.documentElement;
     var obs = new MutationObserver(function () {
+      if (!document.querySelector('.claim-detail-page')) return;
       if (document.querySelector('[data-sdlg-warranty-routing]:not([data-sdlg-loading="1"])')) return;
       schedule();
     });
-    obs.observe(document.documentElement, { childList: true, subtree: true });
+    obs.observe(obsRoot, { childList: true, subtree: true });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', schedule, { once: true });
