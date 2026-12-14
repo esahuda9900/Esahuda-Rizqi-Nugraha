@@ -1,0 +1,19 @@
+{
+  "name": "SDLG Warranty Portal - PT Indo Traktor Utama",
+  "short_name": "SDLG Portal",
+  "description": "Portal internal operasional garansi SDLG PT Indo Traktor Utama. Dikembangkan oleh Esahuda Rizqi Nugraha.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f8fb",
+  "theme_color": "#0f172a",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "./styles/sdlg-brand-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
