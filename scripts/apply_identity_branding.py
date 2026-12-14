@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply unified SDLG Warranty Portal brand identity to _site/app.html at Pages build time."""
+"""Apply unified SDLG Warranty Portal brand identity and CDN SRI to _site/app.html at Pages build time."""
 import sys
 from pathlib import Path
 
@@ -64,6 +64,18 @@ replacements = [
         '                            title: `PT Indo Traktor Utama \\u00B7 Policy: ${policyRuntimeStatus === "database" ? "DB Verified" : policyRuntimeStatus === "loading" ? "Loading" : "Degraded"}`\n'
         '                        },\n'
         '                            "PT Indo Traktor Utama \\u00B7 Policy: ",',
+    ),
+    (
+        '<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"',
+        '<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js" integrity="sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z" crossorigin="anonymous"',
+    ),
+    (
+        '<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"',
+        '<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js" integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1" crossorigin="anonymous"',
+    ),
+    (
+        '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/dist/umd/supabase.min.js"',
+        '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/dist/umd/supabase.min.js" integrity="sha384-EyR2P0dlmjnEGcm9xcjdAn0VedZpRHEwDLP9oSS6wYMvzHBHkUrvgonveazJ/sSx" crossorigin="anonymous"',
     ),
 ]
 

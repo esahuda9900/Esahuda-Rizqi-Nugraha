@@ -495,8 +495,6 @@
       }
     }
   </style>
-  <!-- SDLGHashRouter showBottomTaskbar sdlg-hash-router (runtime modules) -->
-  <!-- routes: #/overview #/claims #/sdlg-input #/master-data -->
 </head>
 <body>
   <div class="login-container">
@@ -557,14 +555,8 @@
       </div>
     </div>
   </div>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/dist/umd/supabase.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/dist/umd/supabase.min.js" integrity="sha384-EyR2P0dlmjnEGcm9xcjdAn0VedZpRHEwDLP9oSS6wYMvzHBHkUrvgonveazJ/sSx" crossorigin="anonymous"></script>
   <script src="./modules/supabase-client.js?v=20261030-stable-v2"></script>
-  <script src="./modules/data-pipeline-guard.js?v=20261030-stable-v2"></script>
-  <script src="./modules/claim-fields.js?v=20261030-stable-v2"></script>
-  <script src="./modules/sdlg-repository.js?v=20261030-stable-v2"></script>
-  <script src="./modules/paste-parse-ux.js?v=20261030-stable-v2"></script>
-  <script src="./modules/wo-claim-policy.js?v=20261030-stable-v2"></script>
-  <script src="./modules/wo-collision-modal.js?v=20261030-stable-v2"></script>
   <script>
 (function () {
   var URL = 'https://frqvelcreczmnofldrga.supabase.co';
@@ -638,7 +630,7 @@
 
   function goApp() {
     var h = window.location.hash || '';
-    window.location.replace('./app.html?v=20261214-identity-v1' + h);
+    window.location.replace('./app.html?v=20261214-identity-v2' + h);
   }
 
   setTimeout(function () {
@@ -717,9 +709,5 @@
   });
 })();
   </script>
-  <script src="./modules/sdlg-hash-router.js?v=20261030-stable-v2"></script>
-  <script src="./modules/sdlg-hash-tab-bridge.js?v=20261030-stable-v2"></script>
-  <script src="./modules/sdlg-input-claim-lock.js?v=20261030-stable-v2"></script>
-  <script src="./modules/sdlg-portal-finance-ux.js?v=20261030-stable-v2"></script>
 </body>
 </html>

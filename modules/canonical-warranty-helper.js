@@ -245,8 +245,9 @@
         ['SDLG: Effective expiry', resolver.effective_expiry_date],
         ['Final routing reason', resolver.final_route_reason]
       ];
+      var escHtml = function(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); };
       panel.innerHTML = '<div class="sdlg-policy-details">' + fields.map(function(f) {
-        return '<div class="sdlg-policy-field"><span class="label">' + f[0] + ':</span> <span class="val">' + (f[1] || '—') + '</span></div>';
+        return '<div class="sdlg-policy-field"><span class="label">' + escHtml(f[0]) + ':</span> <span class="val">' + escHtml(f[1] || '—') + '</span></div>';
       }).join('') + '</div>';
     }
   }

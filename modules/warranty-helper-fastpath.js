@@ -69,7 +69,7 @@
       '<div><div style="font-size:10px;font-weight:850;color:#6366f1;text-transform:uppercase">Warranty Engine · Live DB</div>' +
       '<div style="font-size:16px;font-weight:850;color:#0f172a;margin-top:2px">Warranty Assessment</div></div>' +
       '<div style="padding:6px 12px;border-radius:999px;background:#fffbeb;border:1px solid #fde68a;font-size:12px;font-weight:850;color:#b45309">LOADING</div></div>' +
-      '<div style="margin-top:12px;font-size:12px;color:#64748b">Menghitung FINAL ROUTE & matrix (RPC)\u2026 <b>' + claimId + '</b></div>';
+      '<div style="margin-top:12px;font-size:12px;color:#64748b">Menghitung FINAL ROUTE &amp; matrix (RPC)\u2026 <b>' + String(claimId || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;') + '</b></div>';
     var root = findRoot();
     var before = root.children && root.children.length > 1 ? root.children[1] : root.firstChild;
     root.insertBefore(panel, before);

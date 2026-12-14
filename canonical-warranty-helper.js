@@ -74,7 +74,7 @@
     { labels: ['Machine Location'], val: function(c) {
       if (!c) return '';
       if (typeof window !== 'undefined' && window.SDLGInputClaimLock && typeof window.SDLGInputClaimLock.resolveMachineLocation === 'function') {
-        return window.SDLGInputClaimLock.resolveMachineLocation('', c);
+        return window.SDLGInputClaimLock.resolveMachineLocation(c.machine_location || '', c, { silent: true });
       }
       var live = (typeof window !== 'undefined' && window.__SDLG_LIVE_CLAIM__ && String(window.__SDLG_LIVE_CLAIM__.claim_id) === String(c.claim_id)) ? window.__SDLG_LIVE_CLAIM__ : null;
       var wo = String((live && (live.dealer_wo_so || live.wo_so || live.wo_no)) || c.dealer_wo_so || c.wo_so || c.wo_no || '').trim();
@@ -245,8 +245,9 @@
         ['SDLG: Effective expiry', resolver.effective_expiry_date],
         ['Final routing reason', resolver.final_route_reason]
       ];
+      var escHtml = function(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); };
       panel.innerHTML = '<div class="sdlg-policy-details">' + fields.map(function(f) {
-        return '<div class="sdlg-policy-field"><span class="label">' + f[0] + ':</span> <span class="val">' + (f[1] || '—') + '</span></div>';
+        return '<div class="sdlg-policy-field"><span class="label">' + escHtml(f[0]) + ':</span> <span class="val">' + escHtml(f[1] || '—') + '</span></div>';
       }).join('') + '</div>';
     }
   }
