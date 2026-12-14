@@ -17,6 +17,7 @@ Production `app.html` loads **3 consolidated CSS bundles** (down from 12 separat
    - `sdlg-dashboard-polish.css`
    - `sdlg-industrial-theme.css`
    - `sdlg-claim-detail-toolbar-fix.css`
+   - `sdlg-enterprise-facelift.css`
 
 ## Updating Styles
 Edit the source `styles/sdlg-*.css` layer files, then regenerate the 3 production bundles:

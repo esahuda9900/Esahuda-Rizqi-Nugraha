@@ -1,0 +1,462 @@
+/* ==========================================================================
+   SDLG WARRANTY PORTAL - ENTERPRISE DESIGN SYSTEM FACELIFT v2.0
+   PT Indo Traktor Utama | Crafted for crisp 2026 industrial clarity
+   Unifies typography, radius rhythm, color hierarchy, cards, tables,
+   inputs, buttons, badges, and modals without altering app logic.
+   ========================================================================== */
+
+:root {
+  /* Core Palette - Deep Navy + Industrial Amber + Neutral Slate */
+  --sdlg-bg: #f4f6f9;
+  --sdlg-surface: #ffffff;
+  --sdlg-surface-subtle: #f8fafc;
+  --sdlg-surface-muted: #f1f5f9;
+  --sdlg-border: #e2e8f0;
+  --sdlg-border-strong: #cbd5e1;
+
+  --sdlg-ink: #0f172a;
+  --sdlg-ink-secondary: #334155;
+  --sdlg-ink-muted: #64748b;
+
+  --sdlg-navy: #0f172a;
+  --sdlg-navy-hover: #1e293b;
+  --sdlg-amber: #f59e0b;
+  --sdlg-amber-strong: #d97706;
+  --sdlg-amber-ink: #92400e;
+  --sdlg-amber-soft: #fffbeb;
+  --sdlg-amber-border: #fde68a;
+
+  /* Semantic Status Only */
+  --sdlg-ok-bg: #ecfdf5;
+  --sdlg-ok-ink: #065f46;
+  --sdlg-ok-border: #a7f3d0;
+  --sdlg-warn-bg: #fffbeb;
+  --sdlg-warn-ink: #92400e;
+  --sdlg-warn-border: #fde68a;
+  --sdlg-err-bg: #fef2f2;
+  --sdlg-err-ink: #991b1b;
+  --sdlg-err-border: #fecaca;
+
+  /* Unified Typography */
+  --sdlg-font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --sdlg-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 3 Strict Radius Tokens */
+  --sdlg-r-sm: 6px;
+  --sdlg-r-md: 10px;
+  --sdlg-r-lg: 14px;
+
+  /* Subtle Architectural Shadows */
+  --sdlg-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --sdlg-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --sdlg-shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --sdlg-focus-ring: 0 0 0 3px rgba(245, 158, 11, 0.24);
+}
+
+/* ==========================================================================
+   1. CLEAN CANVAS & GLOBAL TYPOGRAPHY
+   ========================================================================== */
+html,
+body {
+  background-color: var(--sdlg-bg) !important;
+  background-image: none !important;
+  color: var(--sdlg-ink) !important;
+  font-family: var(--sdlg-font-sans) !important;
+  -webkit-font-smoothing: antialiased !important;
+  -moz-osx-font-smoothing: grayscale !important;
+  text-rendering: optimizeLegibility !important;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: var(--sdlg-font-sans) !important;
+}
+
+.mono,
+code,
+pre,
+.master-kpi-val,
+.claims-kpi-value,
+.sdlg-claim-id {
+  font-family: var(--sdlg-font-mono) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.page-title {
+  font-size: 22px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.025em !important;
+  color: var(--sdlg-ink) !important;
+  line-height: 1.25 !important;
+}
+
+.page-sub {
+  font-size: 13.5px !important;
+  color: var(--sdlg-ink-muted) !important;
+  line-height: 1.5 !important;
+}
+
+.section-title,
+.sdlg-edit-section-title,
+.master-filter-heading {
+  font-size: 14.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em !important;
+  color: var(--sdlg-ink) !important;
+}
+
+.section-sub {
+  font-size: 12.5px !important;
+  color: var(--sdlg-ink-muted) !important;
+}
+
+.eyebrow {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: var(--sdlg-amber-strong) !important;
+}
+
+/* ==========================================================================
+   2. REFINED MATTE DEEP NAVY TOPBAR
+   ========================================================================== */
+.topbar,
+.app-shell .topbar,
+.app-shell > header,
+body > header {
+  background: var(--sdlg-navy) !important;
+  background-image: none !important;
+  border-bottom: 2px solid var(--sdlg-amber) !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 4px 16px rgba(15, 23, 42, 0.12) !important;
+}
+
+.topbar-inner,
+.app-shell .topbar-inner {
+  max-width: 1400px !important;
+  min-height: 60px !important;
+  padding-left: 20px !important;
+  padding-right: 20px !important;
+}
+
+.brand-mark,
+.app-shell .brand-mark {
+  background: var(--sdlg-amber) !important;
+  color: var(--sdlg-navy) !important;
+  border: none !important;
+  border-radius: var(--sdlg-r-md) !important;
+  box-shadow: none !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.02em !important;
+}
+
+.brand-title {
+  color: #ffffff !important;
+  font-size: 14.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.015em !important;
+}
+
+.brand-sub {
+  color: #94a3b8 !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+}
+
+.nav-scroll,
+.app-shell .nav-scroll {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: var(--sdlg-r-md) !important;
+  box-shadow: none !important;
+  padding: 3px !important;
+  gap: 2px !important;
+}
+
+.nav-btn,
+.app-shell .nav-btn {
+  color: #cbd5e1 !important;
+  background: transparent !important;
+  border-radius: 7px !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  padding: 7px 12px !important;
+  transition: background-color 140ms ease, color 140ms ease !important;
+}
+
+.nav-btn:hover,
+.app-shell .nav-btn:hover {
+  background: rgba(255, 255, 255, 0.09) !important;
+  color: #ffffff !important;
+}
+
+.nav-btn.active,
+.nav-btn[aria-current="page"],
+.app-shell .nav-btn.active {
+  background: var(--sdlg-amber) !important;
+  background-image: none !important;
+  color: var(--sdlg-navy) !important;
+  font-weight: 800 !important;
+  box-shadow: none !important;
+}
+
+/* ==========================================================================
+   3. ARCHITECTURAL CARDS & KPI STRIP
+   ========================================================================== */
+.card,
+.card-pad,
+.master-kpi-card,
+.dq-summary-card,
+.sdlg-dga-section,
+.sdlg-edit-section,
+.claims-kpi {
+  background: var(--sdlg-surface) !important;
+  background-image: none !important;
+  border: 1px solid var(--sdlg-border) !important;
+  border-radius: var(--sdlg-r-lg) !important;
+  box-shadow: var(--sdlg-shadow-xs) !important;
+}
+
+.master-kpi-card,
+.claims-kpi {
+  position: relative !important;
+  padding: 16px 18px !important;
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease !important;
+}
+
+.master-kpi-card:hover,
+.claims-kpi:hover {
+  border-color: var(--sdlg-border-strong) !important;
+  box-shadow: var(--sdlg-shadow-sm) !important;
+  transform: translateY(-1px) !important;
+}
+
+.master-kpi-label,
+.sdlg-claim-metric-label,
+.sdlg-dga-label,
+.master-detail-k,
+.master-date-lbl {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase !important;
+  color: var(--sdlg-ink-muted) !important;
+}
+
+.master-kpi-val {
+  font-size: 26px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.03em !important;
+  color: var(--sdlg-ink) !important;
+  line-height: 1.15 !important;
+}
+
+.sdlg-dga-field-card,
+.master-detail-item {
+  background: var(--sdlg-surface-subtle) !important;
+  border: 1px solid var(--sdlg-border) !important;
+  border-radius: var(--sdlg-r-md) !important;
+  box-shadow: none !important;
+  transition: border-color 140ms ease, background-color 140ms ease !important;
+}
+
+.sdlg-dga-field-card:hover,
+.master-detail-item:hover {
+  border-color: var(--sdlg-border-strong) !important;
+  background: var(--sdlg-surface) !important;
+  box-shadow: var(--sdlg-shadow-xs) !important;
+}
+
+.sdlg-dga-value,
+.master-detail-v,
+.master-date-val {
+  color: var(--sdlg-ink) !important;
+  font-weight: 600 !important;
+}
+
+/* ==========================================================================
+   4. UNIFIED BUTTONS (ZERO LEGACY BLUE BLEED)
+   ========================================================================== */
+.primary-btn,
+.sdlg-btn--primary,
+button.primary-btn {
+  background: var(--sdlg-navy) !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border: 1px solid var(--sdlg-navy) !important;
+  border-radius: var(--sdlg-r-md) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  min-height: 38px !important;
+  padding: 0 15px !important;
+  box-shadow: var(--sdlg-shadow-xs) !important;
+  transition: background-color 140ms ease, transform 120ms ease, box-shadow 140ms ease !important;
+}
+
+.primary-btn:hover,
+.sdlg-btn--primary:hover {
+  background: var(--sdlg-navy-hover) !important;
+  border-color: var(--sdlg-navy-hover) !important;
+  box-shadow: var(--sdlg-shadow-sm) !important;
+}
+
+.secondary-btn,
+.sdlg-btn,
+.sdlg-btn--secondary,
+.master-btn-action,
+.master-page-btn {
+  background: var(--sdlg-surface) !important;
+  background-image: none !important;
+  color: var(--sdlg-ink-secondary) !important;
+  border: 1px solid var(--sdlg-border-strong) !important;
+  border-radius: var(--sdlg-r-md) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  min-height: 36px !important;
+  box-shadow: var(--sdlg-shadow-xs) !important;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease !important;
+}
+
+.secondary-btn:hover,
+.sdlg-btn:hover,
+.sdlg-btn--secondary:hover,
+.master-btn-action:hover,
+.master-page-btn:hover {
+  background: var(--sdlg-surface-subtle) !important;
+  border-color: var(--sdlg-ink-muted) !important;
+  color: var(--sdlg-ink) !important;
+}
+
+.sdlg-btn--compact {
+  min-height: 30px !important;
+  padding: 4px 10px !important;
+  font-size: 12px !important;
+  border-radius: var(--sdlg-r-sm) !important;
+}
+
+.master-page-btn.active,
+.sdlg-focus-chip.active {
+  background: var(--sdlg-navy) !important;
+  border-color: var(--sdlg-navy) !important;
+  color: #ffffff !important;
+}
+
+.sdlg-focus-chip {
+  background: var(--sdlg-surface) !important;
+  border: 1px solid var(--sdlg-border) !important;
+  border-radius: 999px !important;
+  color: var(--sdlg-ink-secondary) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  padding: 5px 12px !important;
+}
+
+.sdlg-focus-chip:hover {
+  background: var(--sdlg-amber-soft) !important;
+  border-color: var(--sdlg-amber-border) !important;
+  color: var(--sdlg-amber-ink) !important;
+}
+
+/* ==========================================================================
+   5. INPUTS, SELECTS & FOCUS RINGS (CRISP AMBER HALO)
+   ========================================================================== */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select,
+textarea,
+.sdlg-select,
+.master-select-filter {
+  background-color: var(--sdlg-surface) !important;
+  color: var(--sdlg-ink) !important;
+  border: 1px solid var(--sdlg-border-strong) !important;
+  border-radius: var(--sdlg-r-sm) !important;
+  font-size: 13.5px !important;
+  transition: border-color 140ms ease, box-shadow 140ms ease !important;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+select:focus,
+textarea:focus,
+.sdlg-select:focus,
+.master-select-filter:focus {
+  outline: none !important;
+  border-color: var(--sdlg-amber-strong) !important;
+  box-shadow: var(--sdlg-focus-ring) !important;
+}
+
+/* ==========================================================================
+   6. HIGH-CLARITY DATA TABLES & STATUS PILLS
+   ========================================================================== */
+table,
+.unit360-subtable {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+}
+
+table thead th,
+.unit360-subtable thead th {
+  background: var(--sdlg-surface-subtle) !important;
+  color: var(--sdlg-ink-muted) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  border-bottom: 1px solid var(--sdlg-border) !important;
+  padding: 11px 14px !important;
+}
+
+table tbody td,
+.unit360-subtable tbody td {
+  color: var(--sdlg-ink-secondary) !important;
+  font-size: 13px !important;
+  border-bottom: 1px solid var(--sdlg-surface-muted) !important;
+  padding: 12px 14px !important;
+  vertical-align: middle !important;
+}
+
+table tbody tr:hover td,
+.unit360-subtable tbody tr:hover td {
+  background-color: var(--sdlg-amber-soft) !important;
+}
+
+.master-unit-warranty-status-pill,
+.sdlg-dga-photo-pill {
+  border-radius: 999px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  padding: 3px 10px !important;
+  letter-spacing: 0.01em !important;
+}
+
+/* ==========================================================================
+   7. MODALS, DRAWERS & PORTAL FOOTER
+   ========================================================================== */
+.sdlg-modal-backdrop,
+.master-drawer-backdrop {
+  background: rgba(15, 23, 42, 0.48) !important;
+  backdrop-filter: blur(4px) !important;
+  -webkit-backdrop-filter: blur(4px) !important;
+}
+
+.master-drawer-head {
+  background: var(--sdlg-surface) !important;
+  border-bottom: 1px solid var(--sdlg-border) !important;
+}
+
+.sdlg-identity-footer {
+  margin-top: 28px !important;
+  padding: 16px 20px !important;
+  border-top: 1px solid var(--sdlg-border) !important;
+  color: var(--sdlg-ink-muted) !important;
+  font-size: 12px !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+
+.sdlg-identity-footer strong {
+  color: var(--sdlg-ink) !important;
+  font-weight: 700 !important;
+}

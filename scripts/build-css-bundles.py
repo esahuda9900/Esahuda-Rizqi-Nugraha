@@ -4,7 +4,7 @@
 Preserves exact cascade order of the 12 legacy stylesheets:
   1. styles/core.css        (before inline <style>: tokens + base)
   2. styles/components.css  (before inline <style>: components -> overview)
-  3. styles/theme.css       (after inline <style>: dashboard polish + industrial theme + toolbar fix)
+  3. styles/theme.css       (after inline <style>: dashboard polish + industrial theme + toolbar fix + facelift)
 """
 import sys
 from pathlib import Path
@@ -27,6 +27,7 @@ BUNDLES = {
         "sdlg-dashboard-polish.css",
         "sdlg-industrial-theme.css",
         "sdlg-claim-detail-toolbar-fix.css",
+        "sdlg-enterprise-facelift.css",
     ],
 }
 
