@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply unified SDLG Warranty Portal brand identity and CDN SRI to _site/app.html at Pages build time."""
+"""Apply unified SDLG Warranty Portal brand identity to _site/app.html at Pages build time."""
 import sys
 from pathlib import Path
 
@@ -24,8 +24,22 @@ replacements = [
         '  <meta property="og:description" content="Portal internal operasional garansi SDLG PT Indo Traktor Utama." />',
     ),
     (
-        '<link rel="stylesheet" href="styles/sdlg-design-tokens.css" />',
-        '<link rel="stylesheet" href="styles/sdlg-design-tokens.css?v=20261214-identity-v1" />',
+        '<link rel="stylesheet" href="styles/sdlg-design-tokens.css" />\n'
+        '  <link rel="stylesheet" href="styles/sdlg-base.css" />\n'
+        '  <link rel="stylesheet" href="styles/sdlg-components.css" />\n'
+        '  <link rel="stylesheet" href="styles/sdlg-ops-clean-v1.css" data-sdlg-ops-clean="1" />\n'
+        '  <link rel="stylesheet" href="styles/sdlg-modern-refresh.css?v=20261112-ui-expert-v5" />\n'
+        '  <link rel="stylesheet" href="styles/sdlg-responsive.css" />\n'
+        '  <link rel="stylesheet" href="styles/sdlg-ux-polish-v3.css" />\n'
+        '  <link rel="stylesheet" href="styles/sdlg-claims-ui-fix.css?v=20261120-claim-card-v9" />\n'
+        '  <link rel="stylesheet" href="styles/sdlg-overview-v1.css?v=20261030-action-today-v1" />',
+        '<link rel="stylesheet" href="styles/core.css?v=20261214-css-bundle-v1" data-sdlg-css-bundle="3" />\n'
+        '  <link rel="stylesheet" href="styles/components.css?v=20261214-css-bundle-v1" data-sdlg-css-bundle="3" />',
+    ),
+    (
+        '<link rel="stylesheet" id="sdlg-shell-polish" href="styles/sdlg-dashboard-polish.css?v=20261113-ui-expert-v6">\n'
+        '<link rel="stylesheet" id="sdlg-industrial-theme" href="styles/sdlg-industrial-theme.css?v=20261120-amber-navy-v1">',
+        '<link rel="stylesheet" id="sdlg-industrial-theme" href="styles/theme.css?v=20261214-css-bundle-v1" data-sdlg-css-bundle="3" />',
     ),
     (
         "wb.creator = 'SDLG Warranty Operations Center'; wb.lastModifiedBy = 'SDLG Warranty App';",
@@ -98,3 +112,9 @@ if footer_marker not in app and toast_anchor in app:
 
 target.write_text(app, encoding="utf-8")
 print(f"Identity branding applied to {target}: {applied} update(s)")
+
+styles_dir = target.parent / "styles"
+bundler = Path(__file__).resolve().parent / "build-css-bundles.py"
+if styles_dir.is_dir() and bundler.exists():
+    import subprocess
+    subprocess.run([sys.executable, str(bundler), str(styles_dir)], check=True)

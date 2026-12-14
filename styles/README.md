@@ -1,35 +1,28 @@
-# Styles — SDLG Warranty (production)
+# Styles Architecture (SDLG Warranty Portal)
 
-## Active (linked from app.html)
+Production `app.html` loads **3 consolidated CSS bundles** (down from 12 separate stylesheet requests), preserving the exact cascade order relative to inline styles:
 
-| File | Role |
-|------|------|
-| `sdlg-design-tokens.css` | tokens |
-| `sdlg-base.css` | base |
-| `sdlg-components.css` | buttons, cards, inputs |
-| `sdlg-modern-refresh.css` | layout shell |
-| `sdlg-responsive.css` | breakpoints |
-| `sdlg-ops-clean-v1.css` | flat/no-lift |
-| `sdlg-ux-polish-v3.css` | polish |
-| `sdlg-dashboard-polish.css` | **dashboard declutter** (KPI flat + Action soft) |
-| `sdlg-claims-ui-fix.css` | **Claims tab** (KPI + rows) |
-| `fonts/` | IBM Plex |
+1. `styles/core.css` (before inline `<style>`):
+   - `sdlg-design-tokens.css`
+   - `sdlg-base.css`
+2. `styles/components.css` (before inline `<style>`):
+   - `sdlg-components.css`
+   - `sdlg-ops-clean-v1.css`
+   - `sdlg-modern-refresh.css`
+   - `sdlg-responsive.css`
+   - `sdlg-ux-polish-v3.css`
+   - `sdlg-claims-ui-fix.css`
+   - `sdlg-overview-v1.css`
+3. `styles/theme.css` (after inline `<style>`):
+   - `sdlg-dashboard-polish.css`
+   - `sdlg-industrial-theme.css`
+   - `sdlg-claim-detail-toolbar-fix.css`
 
-## Archive
+## Updating Styles
+Edit the source `styles/sdlg-*.css` layer files, then regenerate the 3 production bundles:
 
-Unused layers live in `_archive/` (not deployed). Do not add new `*-vN.css` layers — edit an active file instead.
+```bash
+python3 scripts/build-css-bundles.py
+```
 
-## Rules
-
-1. Visual only — no business/RPC changes.
-2. Claims list/detail: prefer `sdlg-claims-ui-fix.css`.
-3. Cache-bust with `?v=` when changing critical CSS.
-4. Declutter rule: **kalau spasi sudah memisahkan elemen, border garis tidak perlu.**
-
-## Theme
-
-**Light only.** Dark theme removed 2026-10-30 (OS preference ignored). Theme switcher deleted.
-
-## Declutter log
-
-- 2026-10-30 V6.3: KPI metric-card → transparent (no nested boxes). My Action Today P0/P1/P2 → soft bg only, border removed.
+`scripts/apply_identity_branding.py` wires the 3 bundles into `_site/app.html` on every GitHub Pages deploy, and `modules/perf-runtime.js` automatically skips legacy dynamic CSS injection when `data-sdlg-css-bundle="3"` is present.

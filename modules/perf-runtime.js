@@ -10,6 +10,7 @@
 
   function bustClaimDetailToolbarCss() {
     try {
+      if (document.querySelector('link[data-sdlg-css-bundle="3"]')) return;
       var href = './styles/sdlg-claim-detail-toolbar-fix.css?v=20261030-toolbar-fix-v1';
       var existing = document.getElementById('sdlg-claim-detail-toolbar-fix');
       if (existing) {
@@ -26,6 +27,7 @@
 
   function bustClaimsUiCss() {
     try {
+      if (document.querySelector('link[data-sdlg-css-bundle="3"]')) return;
       var href = './styles/sdlg-claims-ui-fix.css?v=20261113-ui-expert-v6';
       var links = document.querySelectorAll('link[rel="stylesheet"][href*="claims-ui-fix"]');
       if (links && links.length) {
