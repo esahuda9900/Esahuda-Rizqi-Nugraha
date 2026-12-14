@@ -91,6 +91,51 @@ replacements = [
         '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/dist/umd/supabase.min.js"',
         '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/dist/umd/supabase.min.js" integrity="sha384-EyR2P0dlmjnEGcm9xcjdAn0VedZpRHEwDLP9oSS6wYMvzHBHkUrvgonveazJ/sSx" crossorigin="anonymous"',
     ),
+    (
+        'LIMITS: Object.freeze({ PAGE_SIZE: 100, MAX_PAGES: 10000, MAX_RETRIES: 3, MAX_BACKOFF_MS: 4000, MAX_INPUT_TEXT: 20000 }),',
+        'LIMITS: Object.freeze({ PAGE_SIZE: 1000, MAX_PAGES: 1000, MAX_RETRIES: 3, MAX_BACKOFF_MS: 4000, MAX_INPUT_TEXT: 20000 }),',
+    ),
+    (
+        '            /* PERF: first page for fast interactive list; full hydrate in background */\n'
+        '            const firstPage = typeof SDLG_REPOSITORY.listClaimsPage === "function"\n'
+        '                ? await withTimeout(SDLG_REPOSITORY.listClaimsPage(0), 15000, "Daftar klaim terlalu lama dimuat. Coba lagi.")\n'
+        '                : null;\n'
+        '            if (!current()) return;\n'
+        '            // Do not temporarily replace a complete claim collection with a\n'
+        '            // first-page subset. This made counts flicker (98 -> 549), and\n'
+        '            // can momentarily hide the active claim during refresh.\n'
+        '            if (firstPage && firstPage.length && current()) {\n'
+        '                const activeRoute = window.SDLGNavState?.routeFromHash?.();\n'
+        '                const activeId = activeRoute?.tab === "list" ? activeRoute.detailId : null;\n'
+        '                const foundInFirst = activeId ? firstPage.some(c => c.claim_id === activeId) : true;\n'
+        '                if (!activeId || foundInFirst) {\n'
+        '                    setLoading(false);\n'
+        '                }\n'
+        '            }',
+        '            /* PERF v2: instant SWR cache hydrate (<30ms) + single-trip parallel fetch (PAGE_SIZE=1000) */\n'
+        '            try {\n'
+        '                const _swrRaw = sessionStorage.getItem("sdlg:claims-swr:v1");\n'
+        '                if (_swrRaw && (!claimsRef.current || claimsRef.current.length === 0)) {\n'
+        '                    const _swr = JSON.parse(_swrRaw);\n'
+        '                    if (_swr && Array.isArray(_swr.claims) && _swr.claims.length && (Date.now() - (_swr.at || 0)) < 180000) {\n'
+        '                        claimsRef.current = _swr.claims;\n'
+        '                        window.__SDLG_ALL_CLAIMS__ = _swr.claims;\n'
+        '                        setClaims(_swr.claims);\n'
+        '                        if (Array.isArray(_swr.actionRows)) setActionCenterRows(_swr.actionRows);\n'
+        '                        if (typeof setClaimsHydrated === "function") setClaimsHydrated(true);\n'
+        '                        setLoading(false);\n'
+        '                    }\n'
+        '                }\n'
+        '            } catch (_e) {}',
+    ),
+    (
+        '            setActionCenterRows(actionRows?.data || []);\n'
+        '            setActionCenterLoadError(null);',
+        '            const _actData = actionRows?.data || [];\n'
+        '            setActionCenterRows(_actData);\n'
+        '            setActionCenterLoadError(null);\n'
+        '            try { sessionStorage.setItem("sdlg:claims-swr:v1", JSON.stringify({ claims: all, actionRows: _actData, at: Date.now() })); } catch (_e) {}',
+    ),
 ]
 
 applied = 0

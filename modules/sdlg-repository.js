@@ -1,11 +1,11 @@
 /**
  * SDLG_REPOSITORY — data access layer
- * v3.2: full pagination (no hard 300 cap); active-only; safety max 100 pages (10k rows)
+ * v3.3: PAGE_SIZE=1000 single-trip load + SWR cache invalidation on writes
  */
 (function (global) {
   'use strict';
 
-  var PAGE_SIZE = 100;
+  var PAGE_SIZE = 1000;
   /** Safety ceiling only — not a product limit. Stops runaway loops. */
   var MAX_PAGES_SAFETY = 100;
   var MAX_RETRIES = 3;
@@ -100,7 +100,10 @@
 
   function clearCountCache() {
     try {
-      if (global.sessionStorage) global.sessionStorage.removeItem(COUNT_CACHE_KEY);
+      if (global.sessionStorage) {
+        global.sessionStorage.removeItem(COUNT_CACHE_KEY);
+        global.sessionStorage.removeItem('sdlg:claims-swr:v1');
+      }
     } catch (_) {}
   }
 
@@ -238,6 +241,7 @@
       if (!command || !command.claimId || !command.claim || !command.claim._expected_last_updated) {
         throw new Error('Versi klaim tidak tersedia. Salin perubahan Anda sebelum memuat ulang klaim.');
       }
+      clearCountCache();
       var result = await client.rpc('update_sdlg_claim', {
         p_claim_id: command.claimId,
         p_claim: command.claim,
@@ -255,6 +259,7 @@
     async updateStatus(command) {
       var client = getClient();
       if (!client) throw new Error('Supabase client not ready');
+      clearCountCache();
       var result = await client.rpc('update_claim_status', {
         p_claim_id: command.claimId,
         p_status: command.status,
@@ -293,5 +298,5 @@
   global.SDLG_REPOSITORY = repo;
   global.SDLGRepository = repo;
   global.sdlgRepository = repo;
-  debugLog('v3.2 ready (full pagination, active-only)');
+  debugLog('v3.3 ready (PAGE_SIZE=1000, active-only)');
 })(typeof window !== 'undefined' ? window : globalThis);
