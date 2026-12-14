@@ -33,13 +33,13 @@ replacements = [
         '  <link rel="stylesheet" href="styles/sdlg-ux-polish-v3.css" />\n'
         '  <link rel="stylesheet" href="styles/sdlg-claims-ui-fix.css?v=20261120-claim-card-v9" />\n'
         '  <link rel="stylesheet" href="styles/sdlg-overview-v1.css?v=20261030-action-today-v1" />',
-        '<link rel="stylesheet" href="styles/core.css?v=20261214-facelift-v2" data-sdlg-css-bundle="3" />\n'
-        '  <link rel="stylesheet" href="styles/components.css?v=20261214-facelift-v2" data-sdlg-css-bundle="3" />',
+        '<link rel="stylesheet" href="styles/core.css?v=20261214-facelift-v3" data-sdlg-css-bundle="3" />\n'
+        '  <link rel="stylesheet" href="styles/components.css?v=20261214-facelift-v3" data-sdlg-css-bundle="3" />',
     ),
     (
         '<link rel="stylesheet" id="sdlg-shell-polish" href="styles/sdlg-dashboard-polish.css?v=20261113-ui-expert-v6">\n'
         '<link rel="stylesheet" id="sdlg-industrial-theme" href="styles/sdlg-industrial-theme.css?v=20261120-amber-navy-v1">',
-        '<link rel="stylesheet" id="sdlg-industrial-theme" href="styles/theme.css?v=20261214-facelift-v2" data-sdlg-css-bundle="3" />',
+        '<link rel="stylesheet" id="sdlg-industrial-theme" href="styles/theme.css?v=20261214-facelift-v3" data-sdlg-css-bundle="3" />',
     ),
     (
         "wb.creator = 'SDLG Warranty Operations Center'; wb.lastModifiedBy = 'SDLG Warranty App';",

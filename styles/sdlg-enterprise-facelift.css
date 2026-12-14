@@ -460,3 +460,173 @@ table tbody tr:hover td,
   color: var(--sdlg-ink) !important;
   font-weight: 700 !important;
 }
+
+/* ==========================================================================
+   8. SCREENSHOT-VERIFIED SURGICAL POLISH (v2.1)
+   Fixes: footer bottom-pin, Input Helper listbox containment, Claims search
+   clear button alignment, New Claim file input, Overview 4th card span,
+   and remaining hardcoded legacy blue inline styles across all 6 screens.
+   ========================================================================== */
+
+/* 8.1 Pin portal footer strictly to the bottom of every page */
+.app-shell {
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 100vh !important;
+}
+.app-shell > .topbar,
+.app-shell > header {
+  order: 0 !important;
+}
+.app-shell > main,
+.app-shell > .page {
+  order: 10 !important;
+  flex: 1 0 auto !important;
+}
+.app-shell > .sdlg-identity-footer,
+.sdlg-identity-footer {
+  order: 9999 !important;
+  margin-top: auto !important;
+  width: 100% !important;
+  max-width: 1400px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  box-sizing: border-box !important;
+}
+
+/* 8.2 Contain SDLG Input Helper <select size=12> cleanly inside its card */
+select[size]:not([size="1"]),
+.app-shell:not(:has(.login-screen)) .page:has(input[placeholder*="Cari Claim ID / Serial / Model / Customer"]) .card > select {
+  height: 360px !important;
+  max-height: 360px !important;
+  overflow-y: auto !important;
+  display: block !important;
+  width: 100% !important;
+  padding: 6px !important;
+  box-sizing: border-box !important;
+  border-radius: var(--sdlg-r-md) !important;
+}
+select[size]:not([size="1"]) option {
+  padding: 6px 10px !important;
+  border-radius: 6px !important;
+  font-family: var(--sdlg-font-mono) !important;
+  font-size: 12px !important;
+  color: var(--sdlg-ink) !important;
+}
+select[size]:not([size="1"]) option:checked {
+  background: var(--sdlg-navy) !important;
+  color: #ffffff !important;
+}
+
+/* 8.3 Align Claims search clear 'x' button cleanly inside input */
+.claims-searchbar .search-box,
+.search-box {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+}
+.search-box input,
+.claims-searchbar .search-box input {
+  padding-right: 38px !important;
+}
+.search-box .search-clear-btn,
+button.search-clear-btn {
+  position: absolute !important;
+  right: 10px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  margin: 0 !important;
+  width: 22px !important;
+  height: 22px !important;
+  min-height: 22px !important;
+  min-width: 22px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  background: var(--sdlg-surface-muted) !important;
+  color: var(--sdlg-ink-muted) !important;
+  border: none !important;
+  box-shadow: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+}
+.search-box .search-clear-btn:hover,
+button.search-clear-btn:hover {
+  background: var(--sdlg-border-strong) !important;
+  color: var(--sdlg-ink) !important;
+}
+
+/* 8.4 Modernize raw <input type="file"> on New Claim */
+input[type="file"] {
+  padding: 8px 10px !important;
+  background: var(--sdlg-surface) !important;
+  border: 1px dashed var(--sdlg-border-strong) !important;
+  border-radius: var(--sdlg-r-md) !important;
+  font-size: 12.5px !important;
+  color: var(--sdlg-ink-secondary) !important;
+  cursor: pointer !important;
+}
+input[type="file"]::file-selector-button {
+  background: var(--sdlg-navy) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: var(--sdlg-r-sm) !important;
+  padding: 6px 12px !important;
+  margin-right: 12px !important;
+  font-family: var(--sdlg-font-sans) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  transition: background-color 140ms ease !important;
+}
+input[type="file"]::file-selector-button:hover {
+  background: var(--sdlg-navy-hover) !important;
+}
+
+/* 8.5 Overview: make lonely 4th card (Top Failure Parts) span full row */
+div[style*="repeat(auto-fit,minmax(320px,1fr))"] > div:last-child:nth-child(4) {
+  grid-column: 1 / -1 !important;
+}
+
+/* 8.6 Unify remaining hardcoded legacy blue buttons, banners, links & bars */
+.app-shell .claims-searchbar-actions .sdlg-btn--primary,
+.app-shell .sdlg-btn--primary,
+.app-shell .primary-btn,
+.app-shell button[style*="rgb(37, 99, 235)"],
+.app-shell button[style*="#2563eb"],
+.app-shell button[style*="rgb(29, 78, 216)"],
+.app-shell button[style*="#1d4ed8"] {
+  background: var(--sdlg-navy) !important;
+  background-image: none !important;
+  border-color: var(--sdlg-navy) !important;
+  color: #ffffff !important;
+}
+.app-shell .claims-searchbar-actions .sdlg-btn--primary:hover,
+.app-shell .sdlg-btn--primary:hover,
+.app-shell button[style*="rgb(37, 99, 235)"]:hover,
+.app-shell button[style*="#2563eb"]:hover {
+  background: var(--sdlg-navy-hover) !important;
+  border-color: var(--sdlg-navy-hover) !important;
+}
+
+/* Legacy pale-blue callout boxes (New Claim Excel box, Master Data banner, Data Quality info) */
+.app-shell div[style*="rgb(239, 246, 255)"],
+.app-shell div[style*="#eff6ff"] {
+  background: var(--sdlg-surface-subtle) !important;
+  border-color: var(--sdlg-border) !important;
+}
+
+/* Legacy bright-blue chart bars & inline accent numbers/links */
+.app-shell div[style*="background: rgb(37, 99, 235)"],
+.app-shell div[style*="background-color: rgb(37, 99, 235)"],
+.app-shell div[style*="background: rgb(59, 130, 246)"],
+.app-shell div[style*="background-color: rgb(59, 130, 246)"] {
+  background: var(--sdlg-navy-hover) !important;
+}
+.app-shell [style*="color: rgb(37, 99, 235)"],
+.app-shell [style*="color: rgb(29, 78, 216)"] {
+  color: var(--sdlg-navy) !important;
+}
