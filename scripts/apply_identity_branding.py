@@ -51,13 +51,13 @@ replacements = [
         '  <link rel="stylesheet" href="styles/sdlg-ux-polish-v3.css" />\n'
         '  <link rel="stylesheet" href="styles/sdlg-claims-ui-fix.css?v=20261120-claim-card-v9" />\n'
         '  <link rel="stylesheet" href="styles/sdlg-overview-v1.css?v=20261030-action-today-v1" />',
-        '<link rel="stylesheet" href="styles/core.css?v=20261214-facelift-v7" data-sdlg-css-bundle="3" />\n'
-        '  <link rel="stylesheet" href="styles/components.css?v=20261214-facelift-v7" data-sdlg-css-bundle="3" />',
+        '<link rel="stylesheet" href="styles/core.css?v=20261214-facelift-v8" data-sdlg-css-bundle="3" />\n'
+        '  <link rel="stylesheet" href="styles/components.css?v=20261214-facelift-v8" data-sdlg-css-bundle="3" />',
     ),
     (
         '<link rel="stylesheet" id="sdlg-shell-polish" href="styles/sdlg-dashboard-polish.css?v=20261113-ui-expert-v6">\n'
         '<link rel="stylesheet" id="sdlg-industrial-theme" href="styles/sdlg-industrial-theme.css?v=20261120-amber-navy-v1">',
-        '<link rel="stylesheet" id="sdlg-industrial-theme" href="styles/theme.css?v=20261214-facelift-v7" data-sdlg-css-bundle="3" />',
+        '<link rel="stylesheet" id="sdlg-industrial-theme" href="styles/theme.css?v=20261214-facelift-v8" data-sdlg-css-bundle="3" />',
     ),
     (
         "wb.creator = 'SDLG Warranty Operations Center'; wb.lastModifiedBy = 'SDLG Warranty App';",
@@ -70,6 +70,34 @@ replacements = [
     (
         '["Sistem Sumber", "SDLG Warranty Operations Center (Database Backup)"]',
         '["Sistem Sumber", "SDLG Warranty Portal (Database Backup)"]',
+    ),
+    (
+        'React.createElement("div", { className: "app-shell", style: { minHeight: "100vh", background: "#f8fafc" } }, authLoading ?',
+        'React.createElement("div", { className: "app-shell", style: { minHeight: "100vh", background: "transparent" } }, authLoading ?',
+    ),
+    (
+        'React.createElement("div", { className: "login-loading-copy" }, "Menghubungkan ke SDLG Warranty"),',
+        'React.createElement("div", { className: "login-loading-copy" }, "Menghubungkan ke SDLG Warranty Portal"),',
+    ),
+    (
+        'React.createElement("div", { style: { fontSize: "12px", color: "#64748b", marginTop: "4px" } }, "Menyiapkan workspace dan hak akses..."),',
+        'React.createElement("div", { style: { fontSize: "12px", color: "#64748b", marginTop: "4px" } }, "PT Indo Traktor Utama \u00B7 Menyiapkan workspace dan hak akses..."),',
+    ),
+    (
+        'React.createElement("div", { className: "login-brand-name" }, "SDLG Warranty"),',
+        'React.createElement("div", { className: "login-brand-name" }, "SDLG Warranty Portal"),',
+    ),
+    (
+        'aria-label="Memuat portal SDLG Warranty"',
+        'aria-label="Memuat SDLG Warranty Portal"',
+    ),
+    (
+        '<div class="sdlg-preboot-mark">S</div>\n          <span>SDLG Warranty</span>',
+        '<div class="sdlg-preboot-mark">S</div>\n          <span>SDLG Warranty Portal</span>',
+    ),
+    (
+        'SDLG Warranty gagal memulai aplikasi.',
+        'SDLG Warranty Portal gagal memulai aplikasi.',
     ),
     (
         'React.createElement("div", { className: "login-brand-company" }, "PT. Indo Traktor Utama"))),',

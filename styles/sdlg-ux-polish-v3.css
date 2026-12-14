@@ -67,11 +67,16 @@
   align-items: center;
   justify-content: center;
   padding: 32px 16px;
-  background-color: #f0f4f9;
+  background-color: #f3f6fa;
   background-image:
-    radial-gradient(at 0% 0%, rgba(29, 78, 216, 0.08) 0px, transparent 50%),
-    radial-gradient(at 100% 0%, rgba(14, 165, 233, 0.07) 0px, transparent 50%),
-    radial-gradient(at 50% 100%, rgba(30, 41, 59, 0.04) 0px, transparent 60%);
+    linear-gradient(to right, rgba(15, 23, 42, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.055) 1px, transparent 1px),
+    radial-gradient(900px 520px at 8% 0%, rgba(245, 158, 11, 0.13), transparent 62%),
+    radial-gradient(960px 560px at 92% 6%, rgba(15, 23, 42, 0.10), transparent 64%),
+    radial-gradient(840px 520px at 88% 96%, rgba(217, 119, 6, 0.11), transparent 65%),
+    linear-gradient(135deg, #ebeff6 0%, #f5f7fb 46%, #fdf7ea 100%);
+  background-size: 24px 24px, 24px 24px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  background-attachment: fixed;
   position: relative;
   z-index: 10;
 }
@@ -102,7 +107,7 @@
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(90deg, #1d4ed8, #60a5fa, #38bdf8, #1d4ed8);
+  background: linear-gradient(90deg, #0f172a, #d97706, #f59e0b, #0f172a);
   background-size: 200% 100%;
   animation: auth-bar-slide 1.5s linear infinite;
 }
@@ -116,12 +121,12 @@
   display: grid !important;
   place-items: center !important;
   border-radius: 12px !important;
-  color: #ffffff !important;
+  color: #0f172a !important;
   font-size: 22px !important;
-  font-weight: 800 !important;
+  font-weight: 900 !important;
   letter-spacing: -0.04em !important;
-  background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 60%, #3b82f6 100%) !important;
-  box-shadow: 0 8px 18px rgba(29, 78, 216, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 55%, #d97706 100%) !important;
+  box-shadow: 0 8px 18px rgba(217, 119, 6, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
   flex-shrink: 0 !important;
   animation: pulse-soft 2s ease-in-out infinite;
 }
@@ -153,7 +158,7 @@
 }
 
 .login-loading-card::after {
-  content: "🔒 Terhubung ke Supabase Cloud (SSL 256-bit)" !important;
+  content: "PT Indo Traktor Utama \00B7  Supabase Cloud (SSL 256-bit)" !important;
   display: block !important;
   margin-top: 20px !important;
   padding-top: 14px !important;
