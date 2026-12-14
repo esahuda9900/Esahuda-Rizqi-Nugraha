@@ -51,13 +51,13 @@ replacements = [
         '  <link rel="stylesheet" href="styles/sdlg-ux-polish-v3.css" />\n'
         '  <link rel="stylesheet" href="styles/sdlg-claims-ui-fix.css?v=20261120-claim-card-v9" />\n'
         '  <link rel="stylesheet" href="styles/sdlg-overview-v1.css?v=20261030-action-today-v1" />',
-        '<link rel="stylesheet" href="styles/core.css?v=20261214-facelift-v8" data-sdlg-css-bundle="3" />\n'
-        '  <link rel="stylesheet" href="styles/components.css?v=20261214-facelift-v8" data-sdlg-css-bundle="3" />',
+        '<link rel="stylesheet" href="styles/core.css?v=20261214-facelift-v9" data-sdlg-css-bundle="3" />\n'
+        '  <link rel="stylesheet" href="styles/components.css?v=20261214-facelift-v9" data-sdlg-css-bundle="3" />',
     ),
     (
         '<link rel="stylesheet" id="sdlg-shell-polish" href="styles/sdlg-dashboard-polish.css?v=20261113-ui-expert-v6">\n'
         '<link rel="stylesheet" id="sdlg-industrial-theme" href="styles/sdlg-industrial-theme.css?v=20261120-amber-navy-v1">',
-        '<link rel="stylesheet" id="sdlg-industrial-theme" href="styles/theme.css?v=20261214-facelift-v8" data-sdlg-css-bundle="3" />',
+        '<link rel="stylesheet" id="sdlg-industrial-theme" href="styles/theme.css?v=20261214-facelift-v9" data-sdlg-css-bundle="3" />',
     ),
     (
         "wb.creator = 'SDLG Warranty Operations Center'; wb.lastModifiedBy = 'SDLG Warranty App';",
@@ -239,6 +239,205 @@ replacements = [
         '        if (cacheable) cache.set(cacheKey, { rows: all, at: Date.now() });\n'
         '        return all;\n'
         '    }, []);',
+    ),
+    (
+        'const prepareParserInput = (rawText) => {\n'
+        '    let s = String(rawText ?? "").replace(/^\\uFEFF/, "").replace(/\\u0000/g, "").replace(/\\r\\n?/g, "\\n").replace(/\\u00a0/g, " ");',
+        'const prepareParserInput = (rawText) => {\n'
+        '    let s = String(rawText ?? "").replace(/^\\uFEFF/, "").replace(/\\u0000/g, "").replace(/\\r\\n?/g, "\\n").replace(/\\u00a0/g, " ");\n'
+        '    /* Collapse Excel quoted multiline TSV cells (e.g. "Handling Result\\n(Repair Method)") */\n'
+        '    if (s.includes("\\"") && s.includes("\\t")) {\n'
+        '        let out = "", inQ = false;\n'
+        '        for (let i = 0; i < s.length; i++) {\n'
+        '            const ch = s[i], prev = i > 0 ? s[i - 1] : "\\n", next = s[i + 1] || "";\n'
+        '            if (!inQ && ch === "\\"" && (prev === "\\n" || prev === "\\t")) { inQ = true; continue; }\n'
+        '            if (inQ && ch === "\\"") {\n'
+        '                if (next === "\\"") { out += "\\""; i++; continue; }\n'
+        '                if (next === "\\t" || next === "\\n" || next === "") { inQ = false; continue; }\n'
+        '            }\n'
+        '            out += (inQ && ch === "\\n") ? " " : ch;\n'
+        '        }\n'
+        '        if (!inQ) s = out;\n'
+        '    }',
+    ),
+    (
+        '        "dealer repair date", "dealer claim date", "fault description", "cause analyze",\n'
+        '        "cause analyze (cause of failure)", "comment", "causing part number (description)",',
+        '        "dealer repair date", "dealer claim date", "fault description", "description of malfunction", "cause analyze",\n'
+        '        "cause analyze (cause of failure)", "analyze reason/ (cause of failure)", "analyze reason", "comment",\n'
+        '        "causing part number (description)", "causing part number & description", "disabled parts code", "replaceable parts code", "change parts record",',
+    ),
+    (
+        '        "dealer repair date", "dealer claim date", "fault description", "cause analyze",\n'
+        '        "cause analyze (cause of failure)", "comment", "causing part number (description)",',
+        '        "dealer repair date", "dealer claim date", "fault description", "description of malfunction", "cause analyze",\n'
+        '        "cause analyze (cause of failure)", "analyze reason/ (cause of failure)", "analyze reason", "comment",\n'
+        '        "causing part number (description)", "causing part number & description", "disabled parts code", "replaceable parts code", "change parts record",',
+    ),
+    (
+        '            const matched = wanted.find(w => n === w || n.startsWith(w + " "));',
+        '            const matched = wanted.find(w => n === w) || wanted.find(w => n.startsWith(w + " "));',
+    ),
+    (
+        '                if (isStop(x)) { hitStop = true; break; }',
+        '                if (isStop(x) || /^(?:signature|date)\\s*:/i.test(x)) { hitStop = true; break; }',
+    ),
+    (
+        '        "dealer repair date", "dealer claim date", "fault description", "cause analyze",\n'
+        '        "cause analyze (cause of failure)", "comment", "causing part number (description)",',
+        '        "dealer repair date", "dealer claim date", "fault description", "description of malfunction", "cause analyze",\n'
+        '        "cause analyze (cause of failure)", "analyze reason/ (cause of failure)", "analyze reason", "comment",\n'
+        '        "causing part number (description)", "causing part number & description", "disabled parts code", "replaceable parts code", "change parts record",',
+    ),
+    (
+        '                for (const w of wanted) {\n'
+        '                    if (n.startsWith(w + " ") && n !== w) {\n'
+        '                        const suffix = stripSourceLabelPrefix(c, w);\n'
+        '                        if (suffix && !isHelper(suffix))\n'
+        '                            out.push(suffix);\n'
+        '                    }\n'
+        '                }\n'
+        '                for (let cj = ci + 1; cj < cells.length; cj++) {\n'
+        '                    const v = cleanSourceCell(cells[cj]);\n'
+        '                    if (!v)\n'
+        '                        continue;\n'
+        '                    if (isStop(v))\n'
+        '                        break;\n'
+        '                    if (isHelper(v))\n'
+        '                        continue;\n'
+        '                    out.push(v);\n'
+        '                }\n'
+        '                let stop = false;',
+        '                if (!wanted.some(w => n === w)) {\n'
+        '                    for (const w of wanted) {\n'
+        '                        if (n.startsWith(w + " ") && n !== w) {\n'
+        '                            const suffix = stripSourceLabelPrefix(c, w);\n'
+        '                            if (suffix && !isHelper(suffix))\n'
+        '                                out.push(suffix);\n'
+        '                        }\n'
+        '                    }\n'
+        '                }\n'
+        '                let stop = false;\n'
+        '                for (let cj = ci + 1; cj < cells.length; cj++) {\n'
+        '                    const v = cleanSourceCell(cells[cj]);\n'
+        '                    if (!v)\n'
+        '                        continue;\n'
+        '                    if (isStop(v)) {\n'
+        '                        stop = true;\n'
+        '                        break;\n'
+        '                    }\n'
+        '                    if (isHelper(v))\n'
+        '                        continue;\n'
+        '                    out.push(v);\n'
+        '                }',
+    ),
+    (
+        '                        if (wanted.some(w => n.startsWith(w + " ") && n !== w)) {\n'
+        '                            for (const w of wanted) {\n'
+        '                                if (n.startsWith(w + " ") && n !== w) {\n'
+        '                                    const suffix = cleanSourceCell(c).slice(c.toLowerCase().indexOf(w) + w.length).replace(/^\\s*[:=\\-]\\s*/, "");\n'
+        '                                    if (suffix && !isHelper(suffix))\n'
+        '                                        out.push(suffix);\n'
+        '                                }\n'
+        '                            }\n'
+        '                        }\n'
+        '                        for (let cj = ci + 1; cj < cells.length; cj++) {\n'
+        '                            const v = cleanSourceCell(cells[cj]);\n'
+        '                            if (!v)\n'
+        '                                continue;\n'
+        '                            if (isStop(v))\n'
+        '                                break;\n'
+        '                            if (isHelper(v))\n'
+        '                                continue;\n'
+        '                            out.push(v);\n'
+        '                        }\n'
+        '                        let stop = false;',
+        '                        if (!wanted.some(w => n === w) && wanted.some(w => n.startsWith(w + " ") && n !== w)) {\n'
+        '                            for (const w of wanted) {\n'
+        '                                if (n.startsWith(w + " ") && n !== w) {\n'
+        '                                    const suffix = cleanSourceCell(c).slice(c.toLowerCase().indexOf(w) + w.length).replace(/^\\s*[:=\\-]\\s*/, "");\n'
+        '                                    if (suffix && !isHelper(suffix))\n'
+        '                                        out.push(suffix);\n'
+        '                                }\n'
+        '                            }\n'
+        '                        }\n'
+        '                        let stop = false;\n'
+        '                        for (let cj = ci + 1; cj < cells.length; cj++) {\n'
+        '                            const v = cleanSourceCell(cells[cj]);\n'
+        '                            if (!v)\n'
+        '                                continue;\n'
+        '                            if (isStop(v)) {\n'
+        '                                stop = true;\n'
+        '                                break;\n'
+        '                            }\n'
+        '                            if (isHelper(v))\n'
+        '                                continue;\n'
+        '                            out.push(v);\n'
+        '                        }',
+    ),
+    (
+        '                for (let r = li + 1; r < lines.length; r++) {',
+        '                for (let r = li + 1; !stop && r < lines.length; r++) {',
+    ),
+    (
+        '                        for (let r = li + 1; r < lines.length; r++) {',
+        '                        for (let r = li + 1; !stop && r < lines.length; r++) {',
+    ),
+    (
+        '    const hi = lines.findIndex(x => /Failure Parts Number/i.test(x) && /Replacement Parts Number/i.test(x));',
+        '    const hi = lines.findIndex(x => (/Failure\\s+Parts\\s+Number/i.test(x) && /Replacement\\s+Parts\\s+Number/i.test(x)) || (/Disabled\\s+Parts\\s+Code/i.test(x) && /Replaceable\\s+Parts\\s+Code/i.test(x)));',
+    ),
+    (
+        '    dealerClaimNo:["Dealer Claim No"], faultDescription:["Fault Description"],',
+        '    dealerClaimNo:["Dealer Claim No"], faultDescription:["Fault Description","Description of Malfunction"],',
+    ),
+    (
+        '    causingPart:["Causing Part Number (Description)","Causing Part Number"],',
+        '    causingPart:["Causing Part Number (Description)","Causing Part Number & Description","Causing Part Number"],',
+    ),
+    (
+        '        if (cells.some(x => /^Attach relevent photos|^Attach relevant photos/i.test(x))) { active = true; continue; }',
+        '        if (cells.some(x => /^Attach\\s+(?:below\\s+(?:the\\s+)?)?rele?v[ae]nt\\s+photos/i.test(x))) { active = true; continue; }',
+    ),
+    (
+        '        if (cells.some(x => /^Customer Approval$/i.test(x) || /^\\(Site Service Supervisor\\)$/i.test(x))) seen = true;',
+        '        if (cells.some(x => /^Customer Approval\\b/i.test(x) || /Site Service Supervisor/i.test(x))) seen = true;',
+    ),
+    (
+        '        dealerClaimNo: ["Dealer Claim No"], faultDescription: ["Fault Description"],',
+        '        dealerClaimNo: ["Dealer Claim No"], faultDescription: ["Fault Description", "Description of Malfunction"],',
+    ),
+    (
+        '    const commentSource = sourceMultilineBlock(rawText, ["Comment"], [\n'
+        '        "Causing Part Number (Description)", "Causing Part Number", "Handling Result",',
+        '    const commentSource = sourceMultilineBlock(rawText, ["Comment"], [\n'
+        '        "Causing Part Number (Description)", "Causing Part Number & Description", "Causing Part Number", "Handling Result",',
+    ),
+    (
+        '    const cause = block(["Cause Analyze", "Cause Analyze (Cause of Failure)"], ["Comment", "Causing Part Number", "Handling Result"]);',
+        '    const cause = block(["Cause Analyze", "Cause Analyze (Cause of Failure)", "Analyze Reason/ (Cause of Failure)", "Analyze Reason"], ["Comment", "Causing Part Number", "Causing Part Number & Description", "Handling Result"]);',
+    ),
+    (
+        '    const cp = sourceScalarValue(rawText, ["Causing Part Number (Description)", "Causing Part Number"]);',
+        '    const cp = sourceScalarValue(rawText, ["Causing Part Number (Description)", "Causing Part Number & Description", "Causing Part Number"]);',
+    ),
+    (
+        '    const hasPartsTable = /Failure\\s+Parts\\s+Number/i.test(input) && /Replacement\\s+Parts\\s+Number/i.test(input);',
+        '    const hasPartsTable = (/Failure\\s+Parts\\s+Number/i.test(input) && /Replacement\\s+Parts\\s+Number/i.test(input)) || (/Disabled\\s+Parts\\s+Code/i.test(input) && /Replaceable\\s+Parts\\s+Code/i.test(input));',
+    ),
+    (
+        '        const sourceHasPartsTable = /Failure\\s+Parts\\s+Number/i.test(rawText || "") && /Replacement\\s+Parts\\s+Number/i.test(rawText || "");',
+        '        const sourceHasPartsTable = (/Failure\\s+Parts\\s+Number/i.test(rawText || "") && /Replacement\\s+Parts\\s+Number/i.test(rawText || "")) || (/Disabled\\s+Parts\\s+Code/i.test(rawText || "") && /Replaceable\\s+Parts\\s+Code/i.test(rawText || ""));',
+    ),
+    (
+        '            const causeSource = extractLabeledBlock(["Cause Analyze", "Cause Analyze (Cause of Failure)"], ["Comment", "Causing Part Number", "Handling Result"]);',
+        '            const causeSource = extractLabeledBlock(["Cause Analyze", "Cause Analyze (Cause of Failure)", "Analyze Reason/ (Cause of Failure)", "Analyze Reason"], ["Comment", "Causing Part Number", "Causing Part Number & Description", "Handling Result"]);',
+    ),
+    (
+        '            const commentFinal = sourceMultilineBlock(parserInput, ["Comment"], [\n'
+        '                "Causing Part Number (Description)", "Causing Part Number", "Handling Result",',
+        '            const commentFinal = sourceMultilineBlock(parserInput, ["Comment"], [\n'
+        '                "Causing Part Number (Description)", "Causing Part Number & Description", "Causing Part Number", "Handling Result",',
     ),
 ]
 
