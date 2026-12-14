@@ -51,13 +51,13 @@ replacements = [
         '  <link rel="stylesheet" href="styles/sdlg-ux-polish-v3.css" />\n'
         '  <link rel="stylesheet" href="styles/sdlg-claims-ui-fix.css?v=20261120-claim-card-v9" />\n'
         '  <link rel="stylesheet" href="styles/sdlg-overview-v1.css?v=20261030-action-today-v1" />',
-        '<link rel="stylesheet" href="styles/core.css?v=20261214-facelift-v5" data-sdlg-css-bundle="3" />\n'
-        '  <link rel="stylesheet" href="styles/components.css?v=20261214-facelift-v5" data-sdlg-css-bundle="3" />',
+        '<link rel="stylesheet" href="styles/core.css?v=20261214-facelift-v6" data-sdlg-css-bundle="3" />\n'
+        '  <link rel="stylesheet" href="styles/components.css?v=20261214-facelift-v6" data-sdlg-css-bundle="3" />',
     ),
     (
         '<link rel="stylesheet" id="sdlg-shell-polish" href="styles/sdlg-dashboard-polish.css?v=20261113-ui-expert-v6">\n'
         '<link rel="stylesheet" id="sdlg-industrial-theme" href="styles/sdlg-industrial-theme.css?v=20261120-amber-navy-v1">',
-        '<link rel="stylesheet" id="sdlg-industrial-theme" href="styles/theme.css?v=20261214-facelift-v5" data-sdlg-css-bundle="3" />',
+        '<link rel="stylesheet" id="sdlg-industrial-theme" href="styles/theme.css?v=20261214-facelift-v6" data-sdlg-css-bundle="3" />',
     ),
     (
         "wb.creator = 'SDLG Warranty Operations Center'; wb.lastModifiedBy = 'SDLG Warranty App';",
@@ -244,18 +244,14 @@ if index_target.exists():
     idx_html = index_target.read_text(encoding="utf-8", errors="replace")
     idx_applied = 0
     if "Content-Security-Policy" not in idx_html:
-        for anchor in (
-            '<meta http-equiv="X-Content-Type-Options" content="nosniff" />',
-            '<meta name="viewport" content="width=device-width, initial-scale=1" />',
-        ):
-            if anchor in idx_html:
-                idx_html = idx_html.replace(
-                    anchor,
-                    anchor + f'\n  <meta http-equiv="Content-Security-Policy" content="{CSP}" />',
-                    1,
-                )
-                idx_applied += 1
-                break
+        old_m = '<meta http-equiv="X-Content-Type-Options" content="nosniff" />'
+        if old_m in idx_html:
+            idx_html = idx_html.replace(
+                old_m,
+                old_m + f'\n  <meta http-equiv="Content-Security-Policy" content="{CSP}" />',
+                1,
+            )
+            idx_applied += 1
     if 'frqvelcreczmnofldrga.supabase.co" crossorigin' not in idx_html:
         old_p = '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
         if old_p in idx_html:
@@ -268,6 +264,9 @@ if index_target.exists():
                 1,
             )
             idx_applied += 1
+    if "background-size: 32px 32px;" in idx_html:
+        idx_html = idx_html.replace("background-size: 32px 32px;", "background-size: 24px 24px;", 1)
+        idx_applied += 1
     if idx_applied:
         index_target.write_text(idx_html, encoding="utf-8")
-        print(f"Security & preconnect applied to {index_target}: {idx_applied} update(s)")
+        print(f"Security, preconnect & 24px grid applied to {index_target}: {idx_applied} update(s)")

@@ -51,6 +51,16 @@
   --sdlg-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
   --sdlg-shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
   --sdlg-focus-ring: 0 0 0 3px rgba(245, 158, 11, 0.24);
+
+  /* Align legacy CSS tokens so older sheets never leak legacy blue */
+  --ui-primary: #0f172a;
+  --ui-primary-hover: #1e293b;
+  --ui-brand: #d97706;
+  --ui-ring: 0 0 0 3px rgba(245, 158, 11, 0.22);
+  --sdlg-primary: #0f172a;
+  --color-primary: #0f172a;
+  --color-primary-muted: #fde68a;
+  --shadow-glow: 0 0 0 3px rgba(245, 158, 11, 0.22);
 }
 
 /* ==========================================================================
@@ -692,4 +702,319 @@ html body .app-shell:not(:has(.login-screen)) .page:has(.claims-searchbar) .clai
 html body .app-shell:not(:has(.login-screen)) .page:has(.claims-searchbar) .claims-searchbar-actions .sdlg-btn--primary:hover {
   background: var(--sdlg-navy-hover) !important;
   border-color: var(--sdlg-navy-hover) !important;
+}
+
+/* ==========================================================================
+   8.8 FULL-APP SPECIFICITY SHIELD (v2.3)
+   Protects every compact/icon/close/copy/pagination/toggle button from broad
+   app.html (L2041/L2586/L3134) & sdlg-responsive.css (L876) button min-height
+   overrides, and eliminates remaining high-specificity legacy blue leaks.
+   ========================================================================== */
+
+/* A. Universal search clear button (desktop + mobile) */
+html body .app-shell .search-box button.search-clear-btn,
+html body .app-shell:not(:has(.login-screen)) .search-box button.search-clear-btn {
+  position: absolute !important;
+  right: 10px !important;
+  top: 50% !important;
+  bottom: auto !important;
+  transform: translateY(-50%) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
+  max-height: 24px !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+}
+
+/* B. Modal & Drawer close buttons (x / X) across Account, Settings, Master, Workbench */
+html body .app-shell:not(:has(.login-screen)) button[aria-label="Tutup"],
+html body .app-shell:not(:has(.login-screen)) button[title="Close Inspector"],
+html body .app-shell:not(:has(.login-screen)) .master-drawer-header > button,
+html body .app-shell:not(:has(.login-screen)) .master-modal-header > button {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  max-height: 32px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+  flex-shrink: 0 !important;
+}
+
+/* C. Toast close button & Login password eye toggle */
+html body button.sdlg-toast__close {
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
+  max-height: 24px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+}
+html body .login-password-wrap button.login-password-toggle {
+  position: absolute !important;
+  right: 8px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  max-height: 32px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* D. Master Data inline copy button & Claim Detail info-row mini icon buttons */
+html body .app-shell:not(:has(.login-screen)) button.master-copy-btn {
+  min-height: 24px !important;
+  height: auto !important;
+  padding: 3px 8px !important;
+  font-size: 11px !important;
+  font-weight: 650 !important;
+  line-height: 1.2 !important;
+  border-radius: 6px !important;
+}
+html body .app-shell:not(:has(.login-screen)) button.sdlg-info-icon-btn {
+  min-height: 26px !important;
+  height: 26px !important;
+  padding: 3px 8px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  border-radius: 6px !important;
+}
+html body .app-shell:not(:has(.login-screen)) button.sdlg-info-icon-btn:hover {
+  border-color: var(--sdlg-amber-strong) !important;
+  background: var(--sdlg-amber-soft) !important;
+  color: var(--sdlg-amber-ink) !important;
+}
+
+/* E. Master Data pagination & Cards/Table view toggle */
+html body .app-shell:not(:has(.login-screen)) button.master-page-btn {
+  min-width: 32px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 8px !important;
+  font-size: 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+html body .app-shell:not(:has(.login-screen)) .master-view-toggle button.master-view-toggle-btn {
+  min-height: 30px !important;
+  height: 30px !important;
+  padding: 4px 12px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+}
+html body .app-shell:not(:has(.login-screen)) .master-view-toggle button.master-view-toggle-btn.active {
+  background: #ffffff !important;
+  color: var(--sdlg-navy) !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1) !important;
+}
+
+/* F. Claim Detail toolbar primary button (beats sdlg-claim-detail-toolbar-fix.css:L40 & sdlg-dashboard-polish.css:L1767) */
+html body .app-shell:not(:has(.login-screen)) .page.claim-detail-page > div:first-child > button.primary-btn,
+html body .app-shell:not(:has(.login-screen)) .page.claim-detail-page > div:first-child .primary-btn {
+  background: var(--sdlg-navy) !important;
+  background-image: none !important;
+  border-color: var(--sdlg-navy) !important;
+  color: #ffffff !important;
+}
+html body .app-shell:not(:has(.login-screen)) .page.claim-detail-page > div:first-child > button.primary-btn:hover,
+html body .app-shell:not(:has(.login-screen)) .page.claim-detail-page > div:first-child .primary-btn:hover {
+  background: var(--sdlg-navy-hover) !important;
+  border-color: var(--sdlg-navy-hover) !important;
+}
+
+/* G. Master Data primary button, active tabs, active chips, active KPI & unit card hover */
+html body .app-shell:not(:has(.login-screen)) .master-btn-primary,
+html body .app-shell:not(:has(.login-screen)) div:has(> button[style*="background: #1e40af"]) button[style*="color: #fff"],
+html body .app-shell:not(:has(.login-screen)) div:has(> button[style*="background: rgb(30, 64, 175)"]) button[style*="color: rgb(255, 255, 255)"] {
+  background: var(--sdlg-navy) !important;
+  background-image: none !important;
+  border-color: var(--sdlg-navy) !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18) !important;
+}
+html body .app-shell:not(:has(.login-screen)) .master-btn-primary:hover {
+  background: var(--sdlg-navy-hover) !important;
+  border-color: var(--sdlg-navy-hover) !important;
+}
+html body .app-shell:not(:has(.login-screen)) .master-filter-chip.active,
+html body .app-shell:not(:has(.login-screen)) .master-kpi-card.is-filter-active {
+  background: var(--sdlg-amber-soft) !important;
+  border-color: var(--sdlg-amber-strong) !important;
+  color: var(--sdlg-amber-ink) !important;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2) !important;
+}
+html body .app-shell:not(:has(.login-screen)) .master-unit-card:hover {
+  border-color: #fbbf24 !important;
+  box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.12) !important;
+}
+
+/* H. New Claim Excel import box & SDLG Input Helper copy button */
+html body .app-shell:not(:has(.login-screen)) .sdlg-claim-workspace div:has(> input[type="file"]) {
+  background: #f8fafc !important;
+  background-image: none !important;
+  border: 1px solid #cbd5e1 !important;
+}
+html body .app-shell:not(:has(.login-screen)) .sdlg-claim-workspace div:has(> input[type="file"]):hover {
+  border-color: var(--sdlg-amber-strong) !important;
+}
+html body .app-shell:not(:has(.login-screen)) .sdlg-btn-copy {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: var(--sdlg-navy) !important;
+}
+html body .app-shell:not(:has(.login-screen)) .sdlg-btn-copy:hover {
+  background: var(--sdlg-amber-soft) !important;
+  border-color: var(--sdlg-amber-strong) !important;
+  color: var(--sdlg-amber-ink) !important;
+}
+
+/* I. Uniform Industrial Amber focus rings, selected claim cards & Overview hover */
+html body .app-shell:not(:has(.login-screen)) .page:has(.claims-searchbar) .claims-searchbar input:focus,
+html body .app-shell:not(:has(.login-screen)) .page:has(.claims-searchbar) .claims-filter-bar .sdlg-select:focus,
+html body .app-shell:not(:has(.login-screen)) .master-toolbar-panel .search-box input:focus,
+html body .app-shell:not(:has(.login-screen)) .master-search-box .master-search-input:focus,
+html body .app-shell:not(:has(.login-screen)) .master-select-filter:focus,
+html body .app-shell:not(:has(.login-screen)) .master-page-jump input:focus,
+html body .app-shell:not(:has(.login-screen)) .overview-period-filter select:focus {
+  border-color: var(--sdlg-amber-strong) !important;
+  box-shadow: var(--sdlg-focus-ring) !important;
+  outline: none !important;
+}
+html body .app-shell:not(:has(.login-screen)) .page:has(.claims-searchbar) .claims-list > .claim-row.sdlg-claim-card.is-selected {
+  border-color: var(--sdlg-amber-strong) !important;
+  background: var(--sdlg-amber-soft) !important;
+}
+html body .app-shell:not(:has(.login-screen)) .page:has(.claims-searchbar) .claims-list > .claim-row.sdlg-claim-card:focus-visible,
+html body .app-shell:not(:has(.login-screen)) .overview-action-card:focus-visible {
+  outline: 2px solid var(--sdlg-amber-strong) !important;
+  outline-offset: 2px !important;
+  border-color: var(--sdlg-amber-strong) !important;
+}
+html body .app-shell:not(:has(.login-screen)) .overview-action-card:hover {
+  border-color: #fbbf24 !important;
+}
+
+/* ==========================================================================
+   9. CLEAN, MODERN & SMOOTH POLISH (v2.4)
+   Buttery transitions, frosted elevation, crisp scrollbars, tactile press
+   states, subtle page/modal entrance, and reduced-motion respect.
+   ========================================================================== */
+html {
+  scroll-behavior: smooth;
+}
+
+::selection {
+  background: rgba(245, 158, 11, 0.26);
+  color: #0f172a;
+}
+
+/* Thin modern scrollbars across tables, drawers, and lists */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(15, 23, 42, 0.2) transparent;
+}
+*::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.18);
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(15, 23, 42, 0.34);
+}
+
+/* Frosted subtle surface depth over the 24px brand grid */
+.topbar,
+.app-shell .topbar {
+  background: rgba(15, 23, 42, 0.94) !important;
+  backdrop-filter: saturate(150%) blur(10px) !important;
+  -webkit-backdrop-filter: saturate(150%) blur(10px) !important;
+}
+.card,
+.card-pad,
+.claims-searchbar,
+.claims-filter-bar,
+.master-toolbar-panel {
+  background: rgba(255, 255, 255, 0.96) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 18px -6px rgba(15, 23, 42, 0.05) !important;
+}
+
+/* Smooth easing & tactile press feedback on interactive controls */
+html body .app-shell button,
+html body .app-shell .claim-row,
+html body .app-shell .claims-kpi,
+html body .app-shell .master-kpi-card,
+html body .app-shell .master-unit-card,
+html body .app-shell .overview-action-card {
+  transition:
+    background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+html body .app-shell button:active:not(:disabled) {
+  transform: scale(0.98) !important;
+}
+html body .app-shell button.search-clear-btn:active,
+html body .login-password-wrap button.login-password-toggle:active {
+  transform: translateY(-50%) scale(0.94) !important;
+}
+
+/* Crisp page & modal entrance motion */
+@keyframes sdlgPageReveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+html body .app-shell:not(:has(.login-screen)) .page {
+  animation: sdlgPageReveal 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  html body .app-shell:not(:has(.login-screen)) .page {
+    animation: none !important;
+  }
+  html body .app-shell button,
+  html body .app-shell .claim-row,
+  html body .app-shell .claims-kpi,
+  html body .app-shell .master-kpi-card,
+  html body .app-shell .master-unit-card {
+    transition: none !important;
+  }
 }
