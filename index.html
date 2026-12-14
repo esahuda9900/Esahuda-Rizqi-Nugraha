@@ -4,11 +4,16 @@
   <base href="./">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Internal web application for monitoring and managing SDLG warranty claims." />
-  <meta property="og:title" content="SDLG Warranty Claim" />
-  <meta property="og:description" content="Internal web application for monitoring and managing SDLG warranty claims." />
-  <title>SDLG Warranty Claim — Login | PT. Indo Traktor Utama</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231d4ed8'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='white' font-size='15' font-family='system-ui' font-weight='800'%3ES%3C/text%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta name="description" content="Portal internal operasional garansi SDLG PT Indo Traktor Utama." />
+  <meta property="og:title" content="SDLG Warranty Portal | PT Indo Traktor Utama" />
+  <meta property="og:description" content="Portal internal operasional garansi SDLG PT Indo Traktor Utama." />
+  <title>SDLG Warranty Portal | Login - PT Indo Traktor Utama</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f172a'/%3E%3Crect x='2' y='2' width='28' height='28' rx='6' fill='%23f59e0b'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%230f172a' font-size='15' font-family='system-ui' font-weight='900'%3ES%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="./styles/sdlg-brand-icon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -16,9 +21,11 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     
     :root {
-      --primary: #1d4ed8;
-      --primary-hover: #1e40af;
-      --primary-focus: rgba(29, 78, 216, 0.16);
+      --primary: #0f172a;
+      --primary-hover: #1e293b;
+      --accent: #f59e0b;
+      --accent-strong: #d97706;
+      --primary-focus: rgba(245, 158, 11, 0.22);
       --slate-900: #0f172a;
       --slate-800: #1e293b;
       --slate-700: #334155;
@@ -45,11 +52,10 @@
       padding: 32px 16px;
       font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       color: var(--slate-900);
-      background-color: #f0f4f9;
+      background-color: #f6f8fb;
       background-image:
-        radial-gradient(at 0% 0%, rgba(29, 78, 216, 0.08) 0px, transparent 50%),
-        radial-gradient(at 100% 0%, rgba(14, 165, 233, 0.07) 0px, transparent 50%),
-        radial-gradient(at 50% 100%, rgba(30, 41, 59, 0.04) 0px, transparent 60%);
+        radial-gradient(960px 460px at 12% -60px, rgba(245, 158, 11, 0.11), transparent 62%),
+        radial-gradient(1080px 520px at 88% 105%, rgba(15, 23, 42, 0.08), transparent 65%);
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
       position: relative;
@@ -98,10 +104,10 @@
       top: 0;
       left: 0;
       right: 0;
-      height: 3px;
-      background: linear-gradient(90deg, #1d4ed8, #60a5fa, #38bdf8, #1d4ed8);
+      height: 4px;
+      background: linear-gradient(90deg, #0f172a 0%, #f59e0b 55%, #d97706 100%);
       background-size: 200% 100%;
-      opacity: 0;
+      opacity: 1;
       pointer-events: none;
       transition: opacity 0.25s ease;
     }
@@ -129,13 +135,14 @@
       border-radius: var(--radius-md);
       display: grid;
       place-items: center;
-      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 60%, #3b82f6 100%);
-      color: #ffffff;
-      font-weight: 800;
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      border: 3px solid #0f172a;
+      color: #0f172a;
+      font-weight: 900;
       font-size: 20px;
       letter-spacing: -0.04em;
       box-shadow: 
-        0 8px 18px rgba(29, 78, 216, 0.28),
+        0 8px 18px rgba(15, 23, 42, 0.20),
         inset 0 1px 0 rgba(255, 255, 255, 0.35);
       flex-shrink: 0;
     }
@@ -150,7 +157,7 @@
       font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: var(--slate-500);
+      color: #b45309;
       line-height: 1.2;
     }
 
@@ -251,7 +258,7 @@
 
     input:focus {
       outline: none;
-      border-color: var(--primary);
+      border-color: var(--accent-strong);
       box-shadow: 0 0 0 3px var(--primary-focus);
     }
 
@@ -267,10 +274,11 @@
       padding: 0 20px;
       border: 0;
       border-radius: 10px;
-      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      border-bottom: 2px solid #f59e0b;
       color: #ffffff;
       font-family: inherit;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 0.95rem;
       letter-spacing: -0.01em;
       cursor: pointer;
@@ -279,22 +287,22 @@
       justify-content: center;
       gap: 8px;
       box-shadow: 
-        0 4px 12px rgba(29, 78, 216, 0.25),
-        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        0 8px 20px rgba(15, 23, 42, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
       transition: all 0.15s ease;
     }
 
     button#btn:hover:not(:disabled) {
-      background: linear-gradient(135deg, #1e40af 0%, #1d4ed8 100%);
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
       box-shadow: 
-        0 8px 20px rgba(29, 78, 216, 0.35),
-        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+        0 10px 24px rgba(15, 23, 42, 0.30),
+        inset 0 1px 0 rgba(245, 158, 11, 0.28);
       transform: translateY(-1px);
     }
 
     button#btn:active:not(:disabled) {
       transform: translateY(0);
-      box-shadow: 0 2px 8px rgba(29, 78, 216, 0.2);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
     }
 
     button#btn:disabled {
@@ -395,8 +403,8 @@
 
     /* Pulsing status dot during auth */
     .card.is-authenticating .security-dot {
-      background: #2563eb;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+      background: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28);
       animation: sec-pulse 1.2s infinite ease-in-out;
     }
 
@@ -467,6 +475,16 @@
       color: var(--slate-600);
     }
 
+    .creator-credit {
+      font-size: 10.5px;
+      color: var(--slate-500);
+    }
+
+    .creator-credit strong {
+      color: var(--slate-700);
+      font-weight: 700;
+    }
+
     @media (max-width: 480px) {
       .card {
         padding: 28px 20px 24px;
@@ -484,7 +502,7 @@
       <div class="brand-header">
         <div class="brand-mark" aria-hidden="true">S</div>
         <div class="brand-text">
-          <span class="brand-corp">PT. Indo Traktor Utama</span>
+          <span class="brand-corp">PT Indo Traktor Utama</span>
           <span class="brand-app-title">SDLG Official Dealer</span>
         </div>
       </div>
@@ -529,7 +547,10 @@
           <span>Portal Internal Operasional Garansi</span>
         </div>
         <div class="copyright">
-          © 2026 PT. Indo Traktor Utama · SDLG Division
+          &copy; 2026 PT Indo Traktor Utama &middot; SDLG Division
+        </div>
+        <div class="creator-credit">
+          Dikembangkan oleh <strong>Esahuda Rizqi Nugraha</strong>
         </div>
       </div>
     </div>
@@ -615,7 +636,7 @@
 
   function goApp() {
     var h = window.location.hash || '';
-    window.location.replace('./app.html?v=20261120-sdlg-input-nullfix' + h);
+    window.location.replace('./app.html?v=20261214-identity-v1' + h);
   }
 
   setTimeout(function () {

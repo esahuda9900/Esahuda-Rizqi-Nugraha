@@ -6,6 +6,9 @@ Both force DOM fields on a timer and fight the React liveClaim state.
 """
 from pathlib import Path
 import re
+import shutil
+import subprocess
+import sys
 
 INDEX = Path("_site/index.html")
 if not INDEX.exists():
@@ -169,3 +172,14 @@ print("pages_prepare done", len(data))
 print("setLiveClaim", "setLiveClaim" in data)
 print("ok=function", "ok=function" in data)
 print("_liveR", "const _liveR" in data)
+
+# 5) Unified brand identity assets & app.html branding sync
+manifest_src = Path("manifest.webmanifest")
+if manifest_src.exists():
+    shutil.copy2(manifest_src, Path("_site/manifest.webmanifest"))
+    print("copied manifest.webmanifest to _site/")
+
+branding_script = Path("scripts/apply_identity_branding.py")
+site_app = Path("_site/app.html")
+if branding_script.exists() and site_app.exists():
+    subprocess.run([sys.executable, str(branding_script), str(site_app)], check=True)
