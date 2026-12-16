@@ -197,3 +197,7 @@ if typography_script.exists():
 excel_fix_script = Path("scripts/apply_excel_upload_fix.py")
 if excel_fix_script.exists() and site_app.exists():
     subprocess.run([sys.executable, str(excel_fix_script), str(site_app)], check=True)
+
+date_id_fix_script = Path("scripts/apply_date_parser_id_fix.py")
+if date_id_fix_script.exists() and site_app.exists():
+    subprocess.run([sys.executable, str(date_id_fix_script), str(site_app)], check=True)
