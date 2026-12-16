@@ -193,3 +193,7 @@ if typography_script.exists():
     targets = [str(p) for p in [INDEX, site_app] if p.exists()]
     if targets:
         subprocess.run([sys.executable, str(typography_script), *targets], check=True)
+
+excel_fix_script = Path("scripts/apply_excel_upload_fix.py")
+if excel_fix_script.exists() and site_app.exists():
+    subprocess.run([sys.executable, str(excel_fix_script), str(site_app)], check=True)
