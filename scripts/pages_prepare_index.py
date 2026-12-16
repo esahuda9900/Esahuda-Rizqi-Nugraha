@@ -207,8 +207,10 @@ if master_redesign_script.exists() and site_app.exists():
     subprocess.run([sys.executable, str(master_redesign_script), str(site_app)], check=True)
 
 perf_hardening_script = Path("scripts/apply_fullstack_perf_hardening.py")
-if perf_hardening_script.exists() and site_app.exists():
-    subprocess.run([sys.executable, str(perf_hardening_script), str(site_app)], check=True)
+if perf_hardening_script.exists():
+    targets = [str(p) for p in [INDEX, site_app] if p.exists()]
+    if targets:
+        subprocess.run([sys.executable, str(perf_hardening_script), *targets], check=True)
 
 bundle_assets_script = Path("scripts/bundle_static_assets.py")
 if bundle_assets_script.exists() and site_app.exists():
