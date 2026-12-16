@@ -55,7 +55,11 @@ def bundle_js(site_dir: Path, html: str) -> tuple[str, int, float]:
             raise SystemExit(f"bundle_static_assets: JS bundle syntax error:\n{res.stderr}")
 
     digest = sha256(bundle_code.encode("utf-8")).hexdigest()[:8]
-    bundle_tag = f'<script src="./assets/sdlg-modules.bundle.js?v={digest}"></script>'
+    bundled_names = ", ".join(Path(m.group(1)).name for m in matches)
+    bundle_tag = (
+        f'<!-- SDLG Unified JS Bundle ({len(matches)} modules: {bundled_names}) -->\n'
+        f'<script src="./assets/sdlg-modules.bundle.js?v={digest}"></script>'
+    )
 
     # Replace first local script with the single bundle tag, remove the rest
     first_replaced = False
