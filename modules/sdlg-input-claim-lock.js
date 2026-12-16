@@ -91,10 +91,55 @@
     return /^[-–—_./]+$/.test(s) || /^(?:n\/?a|none|null|undefined|unknown|kosong|xxx+|\?+)$/i.test(s);
   }
 
-  function extractWorkOrder(val, appCode, isExplicitField) {
+  function isDummyWo(val) {
+    var s = clean(val).toUpperCase();
+    return /^WOD\d{5,10}$/.test(s);
+  }
+
+  function generateDummyWo(claimContext) {
+    var c = claimContext || {};
+    var claimId = clean(c.claim_id || c.claimId || c.distributor_no || c.distributorNo);
+    var mId = claimId.match(/^(\d{1,5})\s*-\s*(\d{4})\b/);
+    if (mId) {
+      var seq = String(mId[1]).padStart(4, '0');
+      var yy = String(mId[2]).slice(-2);
+      return ('WOD' + yy + seq).toUpperCase();
+    }
+    var dateRef = clean(
+      c.failure_date || c.failureDate ||
+      c.dealer_repair_date || c.dealerRepairDate ||
+      c.completion_date || c.completionDate ||
+      c.input_date || c.inputDate
+    );
+    var mYear = dateRef.match(/\b(20\d{2})\b/);
+    var yyFallback = mYear ? mYear[1].slice(-2) : String(new Date().getFullYear()).slice(-2);
+    var seed = [
+      claimId,
+      clean(c.serial_no || c.serialNo || c.canonical_serial_no),
+      dateRef,
+      clean(c.causing_part_no || c.causingPartNo),
+      clean(c.customer || c.customer_name)
+    ].join('|').toUpperCase();
+    var h = 2166136261;
+    for (var i = 0; i < seed.length; i++) {
+      h ^= seed.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    var num = (Math.abs(h >>> 0) % 9000) + 1000;
+    return ('WOD' + yyFallback + String(num)).toUpperCase();
+  }
+
+  function extractWorkOrder(val, appCode, isExplicitField, excludeDummy) {
     var s = clean(val);
     if (!s || isPlaceholderToken(s)) return '';
     if (appCode && s.toUpperCase() === clean(appCode).toUpperCase()) return '';
+    if (excludeDummy && isDummyWo(s)) return '';
+
+    // Check deterministic Dummy WO prefix: WOD260279
+    if (!excludeDummy) {
+      var mDummy = s.match(/\b(WOD)\s*[-_:]?\s*(\d{5,10})\b/i);
+      if (mDummy) return ('WOD' + mDummy[2]).toUpperCase();
+    }
 
     // Check standard WO prefix with digits: WO26044395, WO-26044395, WO 25036764
     var m1 = s.match(/\b(WO)\s*[-_:]?\s*(\d{6,10})\b/i);
@@ -434,13 +479,19 @@
         }
       }
       for (var i = 0; i < candidateWos.length; i++) {
-        var ew = extractWorkOrder(candidateWos[i].val, appCode, candidateWos[i].explicit);
+        var ew = extractWorkOrder(candidateWos[i].val, appCode, candidateWos[i].explicit, true);
         if (ew) {
           wo = ew;
           woSource = 'claim_field[' + i + ']';
           break;
         }
       }
+    }
+
+    // Step B.1: Auto-generate deterministic Dummy WO when Real WO is not yet provided by branch
+    if (!wo && (claimId || clean(claim.serial_no || claim.serialNo) || clean(claim.customer || claim.customer_name))) {
+      wo = generateDummyWo(claim);
+      woSource = 'auto_dummy_wo';
     }
 
     // Step C: Recover Branch from claim record (CRITICAL: Never inspect fault/part fields)
@@ -646,10 +697,47 @@
     }
   }
 
+  function resolveEffectiveWo(claimContext) {
+    var claim = mergeClaimWithPool(claimContext || {});
+    var claimId = clean(claim.claim_id || claim.claimId);
+    var appCode = clean(claim.app_code || claim.appCode);
+    var realWo = '';
+    if (claimId && KNOWN_CLAIMS[claimId] && KNOWN_CLAIMS[claimId].wo) {
+      realWo = KNOWN_CLAIMS[claimId].wo;
+    }
+    if (!realWo) {
+      var explicitCandidates = [
+        claim.dealer_wo_so, claim.dealerWoSo, claim.wo_so, claim.wo_no,
+        claim.ax_wo_no, claim.work_order_no, claim.so_no
+      ];
+      if (Array.isArray(claim.ax_work_orders)) {
+        for (var ax = 0; ax < claim.ax_work_orders.length; ax++) {
+          var rowAx = claim.ax_work_orders[ax];
+          if (rowAx) explicitCandidates.push(rowAx.wo_no || rowAx.work_order_no || rowAx.dealer_wo_so);
+        }
+      }
+      for (var i = 0; i < explicitCandidates.length; i++) {
+        var ew = extractWorkOrder(explicitCandidates[i], appCode, true, true);
+        if (ew) { realWo = ew; break; }
+      }
+    }
+    var dummyWo = generateDummyWo(claim);
+    return {
+      wo: realWo || dummyWo,
+      realWo: realWo || '',
+      dummyWo: dummyWo,
+      isDummy: !realWo && Boolean(dummyWo),
+      source: realWo ? 'real' : 'auto_dummy_wo'
+    };
+  }
+
   // Export API
   var API = {
-    version: '20261113-canonical-lock-v4',
+    version: '20261216-canonical-lock-v5',
     KNOWN_CLAIMS: KNOWN_CLAIMS,
+    isDummyWo: isDummyWo,
+    generateDummyWo: generateDummyWo,
+    resolveEffectiveWo: resolveEffectiveWo,
     extractWorkOrder: extractWorkOrder,
     extractBranch: extractBranch,
     extractCustomer: extractCustomer,

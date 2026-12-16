@@ -1067,3 +1067,28 @@ html body .login-loading-card::after {
   color: var(--sdlg-ink-muted) !important;
   border-top-color: var(--sdlg-border) !important;
 }
+
+/* 12. Dual-WO Pills (WO Real & Auto WO Dummy) */
+.sdlg-claim-wo {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 2px 8px !important;
+  border-radius: 6px !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em !important;
+  line-height: 1.4 !important;
+  white-space: nowrap !important;
+}
+.sdlg-claim-wo.is-real {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+}
+.sdlg-claim-wo.is-dummy {
+  background: #fffbeb !important;
+  color: #b45309 !important;
+  border: 1px solid #fcd34d !important;
+}

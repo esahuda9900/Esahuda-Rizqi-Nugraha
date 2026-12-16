@@ -51,13 +51,13 @@ replacements = [
         '  <link rel="stylesheet" href="styles/sdlg-ux-polish-v3.css" />\n'
         '  <link rel="stylesheet" href="styles/sdlg-claims-ui-fix.css?v=20261120-claim-card-v9" />\n'
         '  <link rel="stylesheet" href="styles/sdlg-overview-v1.css?v=20261030-action-today-v1" />',
-        '<link rel="stylesheet" href="styles/core.css?v=20261214-facelift-v9" data-sdlg-css-bundle="3" />\n'
-        '  <link rel="stylesheet" href="styles/components.css?v=20261214-facelift-v9" data-sdlg-css-bundle="3" />',
+        '<link rel="stylesheet" href="styles/core.css?v=20261216-facelift-v10" data-sdlg-css-bundle="3" />\n'
+        '  <link rel="stylesheet" href="styles/components.css?v=20261216-facelift-v10" data-sdlg-css-bundle="3" />',
     ),
     (
         '<link rel="stylesheet" id="sdlg-shell-polish" href="styles/sdlg-dashboard-polish.css?v=20261113-ui-expert-v6">\n'
         '<link rel="stylesheet" id="sdlg-industrial-theme" href="styles/sdlg-industrial-theme.css?v=20261120-amber-navy-v1">',
-        '<link rel="stylesheet" id="sdlg-industrial-theme" href="styles/theme.css?v=20261214-facelift-v9" data-sdlg-css-bundle="3" />',
+        '<link rel="stylesheet" id="sdlg-industrial-theme" href="styles/theme.css?v=20261216-facelift-v10" data-sdlg-css-bundle="3" />',
     ),
     (
         "wb.creator = 'SDLG Warranty Operations Center'; wb.lastModifiedBy = 'SDLG Warranty App';",
@@ -442,6 +442,157 @@ replacements = [
 ]
 
 applied = 0
+# ============================================================
+# Dual-WO System: WO Real (dealer_wo_so) + Auto-Generated WO Dummy (WOD{YY}{NNNN})
+# Keeps Supabase dealer_wo_so 100% pure for AX reconciliation while unblocking
+# SDLG Dealer Portal uploads when branch hasn't issued a Real WO yet.
+# ============================================================
+replacements.extend([
+    # 1) Global Dual-WO helpers right before SDLGPortalInputPage
+    (
+        '    const reportPfrMatch = String(selectedClaim.claim_id || "").match(/^(\\d+)-\\d{4}-SDLG-PFR$/i);',
+        '    const sdlgGenerateDummyWo = (c) => {\n'
+        '        if (typeof window !== "undefined" && window.SDLGInputClaimLock && typeof window.SDLGInputClaimLock.generateDummyWo === "function") {\n'
+        '            return window.SDLGInputClaimLock.generateDummyWo(c);\n'
+        '        }\n'
+        '        const cid = String(c?.claim_id || c?.claimId || c?.distributor_no || c?.distributorNo || "").trim();\n'
+        '        const mId = cid.match(/^(\\d{1,5})\\s*-\\s*(\\d{4})\\b/);\n'
+        '        if (mId) return ("WOD" + mId[2].slice(-2) + String(mId[1]).padStart(4, "0")).toUpperCase();\n'
+        '        const dRef = String(c?.failure_date || c?.failureDate || c?.dealer_repair_date || c?.dealerRepairDate || "").trim();\n'
+        '        const mY = dRef.match(/\\b(20\\d{2})\\b/);\n'
+        '        const yy = mY ? mY[1].slice(-2) : String(new Date().getFullYear()).slice(-2);\n'
+        '        const seed = [cid, c?.serial_no || c?.serialNo || "", dRef, c?.causing_part_no || c?.causingPartNo || "", c?.customer || ""].join("|").toUpperCase();\n'
+        '        let h = 2166136261;\n'
+        '        for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }\n'
+        '        return ("WOD" + yy + String((Math.abs(h >>> 0) % 9000) + 1000)).toUpperCase();\n'
+        '    };\n'
+        '    const sdlgResolveWo = (c) => {\n'
+        '        if (typeof window !== "undefined" && window.SDLGInputClaimLock && typeof window.SDLGInputClaimLock.resolveEffectiveWo === "function") {\n'
+        '            return window.SDLGInputClaimLock.resolveEffectiveWo(c);\n'
+        '        }\n'
+        '        const realWo = String(c?.dealer_wo_so || c?.dealerWoSo || c?.wo_so || c?.wo_no || "").trim().toUpperCase();\n'
+        '        const dummyWo = sdlgGenerateDummyWo(c);\n'
+        '        return { wo: realWo || dummyWo, realWo, dummyWo, isDummy: !realWo && Boolean(dummyWo) };\n'
+        '    };\n'
+        '    const woInfo = sdlgResolveWo(selectedClaim);\n'
+        '    const reportPfrMatch = String(selectedClaim.claim_id || "").match(/^(\\d+)-\\d{4}-SDLG-PFR$/i);',
+    ),
+    # 2) SDLG Input: reportWo uses Real WO or Auto WO Dummy
+    (
+        '    const reportWo = String(selectedClaim.dealer_wo_so || selectedClaim.wo_so || "").trim();',
+        '    const reportWo = woInfo.wo || String(selectedClaim.dealer_wo_so || selectedClaim.wo_so || "").trim();',
+    ),
+    # 3) SDLG Input: portalValues includes workOrderNo (Real or Auto Dummy)
+    (
+        '    const portalValues = {\n        serviceType: "Repair",',
+        '    const portalValues = {\n        workOrderNo: woInfo.wo || "",\n        serviceType: "Repair",',
+    ),
+    # 4) SDLG Input: Claim Header Card shows both WO Real & WO Dummy (Auto) + Amber notice if using Dummy WO
+    (
+        '      <div class="card card-pad" style="margin-bottom:14px"><div style="display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:10px"><div><div style="font-size:10px;font-weight:800;color:#64748b;margin-bottom:4px">CLAIM</div><div style="padding:9px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:12px;font-weight:800">${esc(selectedClaim.claim_id)}</div></div><div><div style="font-size:10px;font-weight:800;color:#64748b;margin-bottom:4px">MODEL</div><div style="padding:9px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:12px">${esc(selectedClaim.model || "—")}</div></div><div><div style="font-size:10px;font-weight:800;color:#64748b;margin-bottom:4px">CUSTOMER</div><div style="padding:9px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:12px">${esc(selectedClaim.customer || "—")}</div></div></div></div>',
+        '      <div class="card card-pad" style="margin-bottom:14px">'
+        '<div style="display:grid;grid-template-columns:1.3fr 1fr 1.2fr;gap:10px;margin-bottom:10px">'
+        '<div><div style="font-size:10px;font-weight:800;color:#64748b;margin-bottom:4px">CLAIM</div><div style="padding:9px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:12px;font-weight:800">${esc(selectedClaim.claim_id)}</div></div>'
+        '<div><div style="font-size:10px;font-weight:800;color:#64748b;margin-bottom:4px">MODEL</div><div style="padding:9px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:12px">${esc(selectedClaim.model || "—")}</div></div>'
+        '<div><div style="font-size:10px;font-weight:800;color:#64748b;margin-bottom:4px">CUSTOMER</div><div style="padding:9px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:12px">${esc(selectedClaim.customer || "—")}</div></div>'
+        '</div>'
+        '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-top:10px;border-top:1px solid #e2e8f0">'
+        '<div><div style="font-size:10px;font-weight:800;color:#64748b;margin-bottom:4px">WO REAL (CABANG / AX)</div>'
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:${woInfo.realWo ? "#f0fdf4" : "#fffbeb"};border:1px solid ${woInfo.realWo ? "#bbf7d0" : "#fde68a"};border-radius:8px;font-size:12px;font-weight:800;font-family:monospace;color:${woInfo.realWo ? "#166534" : "#b45309"}">'
+        '<span>${esc(woInfo.realWo || "Belum diinfo cabang")}</span>'
+        '${woInfo.realWo ? `<button type="button" data-sdlg-copy data-value="${esc(woInfo.realWo)}" style="border:1px solid #bbf7d0;background:#fff;color:#166534;border-radius:6px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer;font-family:sans-serif">Copy</button>` : `<span style="font-size:10px;font-weight:700;font-family:sans-serif;padding:2px 7px;border-radius:999px;background:#fef3c7;color:#92400e">Pending Cabang</span>`}'
+        '</div></div>'
+        '<div><div style="font-size:10px;font-weight:800;color:#64748b;margin-bottom:4px">WO DUMMY (AUTO-GENERATED)</div>'
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:${woInfo.isDummy ? "#fffbeb" : "#f8fafc"};border:1px solid ${woInfo.isDummy ? "#fcd34d" : "#e2e8f0"};border-radius:8px;font-size:12px;font-weight:800;font-family:monospace;color:${woInfo.isDummy ? "#b45309" : "#334155"}">'
+        '<span>${esc(woInfo.dummyWo)} <span style="font-size:10px;font-weight:700;font-family:sans-serif;color:${woInfo.isDummy ? "#b45309" : "#64748b"}">(${woInfo.isDummy ? "Dipakai Upload" : "Standby"})</span></span>'
+        '<button type="button" data-sdlg-copy data-value="${esc(woInfo.dummyWo)}" style="border:1px solid #cbd5e1;background:#fff;color:#0f172a;border-radius:6px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer;font-family:sans-serif">Copy</button>'
+        '</div></div>'
+        '</div>'
+        '${woInfo.isDummy ? `<div style="margin-top:10px;padding:9px 12px;border-radius:9px;background:#fffbeb;border:1px solid #fcd34d;font-size:11.5px;color:#92400e;line-height:1.5"><b>Mode WO Dummy Aktif:</b> WO Real belum tersedia dari cabang. <b>Nama Report</b>, <b>Work Order No.</b>, dan <b>Machine Location</b> otomatis memakai <b>${esc(woInfo.dummyWo)}</b> agar klaim bisa langsung diupload ke SDLG Portal. Nanti tinggal isi <b>WO/SO (Real)</b> saat cabang kirim.</div>` : ""}'
+        '</div>',
+    ),
+    # 5) SDLG Input: Add Work Order No. copyable field in Home grid
+    (
+        '        ${fieldHtml("serviceType","Service Type",portalValues.serviceType,true,false)}',
+        '        ${fieldHtml("workOrderNo", woInfo.isDummy ? "Work Order No. (WO Dummy - Auto)" : "Work Order No. (WO Real)", portalValues.workOrderNo, true, false)}\n'
+        '        ${fieldHtml("serviceType","Service Type",portalValues.serviceType,true,false)}',
+    ),
+    # 6) Search corpus: index auto-generated WO Dummy so searching WOD26xxxx finds the claim
+    (
+        '            // 5. Work Order (WO / SO)\n'
+        '            const wo = String(c.dealer_wo_so || c.wo_so || "").trim();\n'
+        '            if (wo) {\n'
+        '                tokens.push(wo);\n'
+        '                const woClean = wo.replace(/[^a-zA-Z0-9]/g, "");\n'
+        '                tokens.push(woClean);\n'
+        '                const woDigits = wo.replace(/[^0-9]/g, "");\n'
+        '                if (woDigits) tokens.push(woDigits);\n'
+        '            }',
+        '            // 5. Work Order (WO / SO Real + Auto WO Dummy)\n'
+        '            const wo = String(c.dealer_wo_so || c.wo_so || "").trim();\n'
+        '            if (wo) {\n'
+        '                tokens.push(wo);\n'
+        '                const woClean = wo.replace(/[^a-zA-Z0-9]/g, "");\n'
+        '                tokens.push(woClean);\n'
+        '                const woDigits = wo.replace(/[^0-9]/g, "");\n'
+        '                if (woDigits) tokens.push(woDigits);\n'
+        '            }\n'
+        '            const dummyWoToken = (typeof window !== "undefined" && window.SDLGInputClaimLock && typeof window.SDLGInputClaimLock.generateDummyWo === "function") ? window.SDLGInputClaimLock.generateDummyWo(c) : "";\n'
+        '            if (dummyWoToken) {\n'
+        '                tokens.push(dummyWoToken, "wo dummy", wo ? "wo real" : "belum ada wo");\n'
+        '            }',
+    ),
+    # 7) Claims List card header: show WO Real or WO Dummy pill
+    (
+        '                            c.branch && React.createElement("span", { className: "sdlg-claim-branch" }, c.branch),',
+        '                            c.branch && React.createElement("span", { className: "sdlg-claim-branch" }, c.branch),\n'
+        '                            (() => {\n'
+        '                                const realWo = String(c.dealer_wo_so || c.wo_so || "").trim();\n'
+        '                                const dummyWo = (typeof window !== "undefined" && window.SDLGInputClaimLock && typeof window.SDLGInputClaimLock.generateDummyWo === "function") ? window.SDLGInputClaimLock.generateDummyWo(c) : "";\n'
+        '                                if (realWo) return React.createElement("span", { className: "sdlg-claim-wo is-real", title: "WO Real dari Cabang / AX" }, "WO: " + realWo);\n'
+        '                                if (dummyWo) return React.createElement("span", { className: "sdlg-claim-wo is-dummy", title: "WO Real belum diinfo cabang. Sistem menyediakan WO Dummy otomatis untuk upload SDLG Portal." }, "WO Dummy: " + dummyWo);\n'
+        '                                return null;\n'
+        '                            })(),',
+    ),
+    # 8) Claim Detail View: label WO/SO (Real) + add read-only WO Dummy (Auto) row right below
+    (
+        '                        { key: "dealer_wo_so", label: "WO/SO", mono: true },',
+        '                        { key: "dealer_wo_so", label: "WO/SO (Real)", mono: true },\n'
+        '                        { key: "__wo_dummy_auto", label: "WO Dummy (Auto)", mono: true, readOnly: true, displayValue: (() => { const d = (typeof window !== "undefined" && window.SDLGInputClaimLock && typeof window.SDLGInputClaimLock.generateDummyWo === "function") ? window.SDLGInputClaimLock.generateDummyWo(detail) : ""; return d || "—"; })(), suffix: String(detail.dealer_wo_so || detail.wo_so || "").trim() ? " · Standby (WO Real terisi)" : " · Aktif untuk Upload" },',
+    ),
+    (
+        '                            canEdit: isAdmin,',
+        '                            canEdit: isAdmin && !meta.readOnly,',
+    ),
+    # 9) Claim Edit Form: clarify label WO/SO (Real)
+    (
+        '                                        ["dealer_wo_so", "WO/SO", "text", { mono: true }],',
+        '                                        ["dealer_wo_so", "WO/SO (Real)", "text", { mono: true }],',
+    ),
+    # 10) New Claim (Paste & Parse) preview: show Auto WO Dummy badge + row when WO Real is empty
+    (
+        '                    React.createElement("span", { style: { fontSize: 12, color: parsed.dealerWoSo ? "#166534" : "#a16207", padding: "5px 9px", border: "1px solid #e2e8f0", borderRadius: 8, background: "#fff" } }, parsed.dealerWoSo ? "WO: " + parsed.dealerWoSo : "WO belum tersedia"),',
+        '                    React.createElement("span", { style: { fontSize: 12, color: parsed.dealerWoSo ? "#166534" : "#b45309", padding: "5px 9px", border: parsed.dealerWoSo ? "1px solid #bbf7d0" : "1px solid #fcd34d", borderRadius: 8, background: parsed.dealerWoSo ? "#f0fdf4" : "#fffbeb", fontWeight: 700 } }, parsed.dealerWoSo ? "WO Real: " + parsed.dealerWoSo : ("WO Real kosong · Auto Dummy: " + ((typeof window !== "undefined" && window.SDLGInputClaimLock && typeof window.SDLGInputClaimLock.generateDummyWo === "function") ? window.SDLGInputClaimLock.generateDummyWo(parsed) : "WOD-AUTO"))),',
+    ),
+    (
+        '                    React.createElement(Row, { label: "Dealer WO/SO", value: parsed.dealerWoSo, mono: true }),',
+        '                    React.createElement(Row, { label: "Dealer WO/SO (Real)", value: parsed.dealerWoSo, mono: true }),\n'
+        '                    React.createElement(Row, { label: "WO Dummy (Auto)", value: (typeof window !== "undefined" && window.SDLGInputClaimLock && typeof window.SDLGInputClaimLock.generateDummyWo === "function") ? window.SDLGInputClaimLock.generateDummyWo(parsed) : "", suffix: parsed.dealerWoSo ? " · Standby (WO Real terisi)" : " · Otomatis dipakai saat upload jika WO Real kosong", mono: true }),',
+    ),
+    # 11) Excel Export: add WO Dummy (Auto) & WO Status right after Dealer WO/SO
+    (
+        '            "Claim ID", "Claim Status", "Repair Status", "Dealer WO/SO", "Model",',
+        '            "Claim ID", "Claim Status", "Repair Status", "Dealer WO/SO", "WO Dummy (Auto)", "WO Status", "Model",',
+    ),
+    (
+        '                cleanText(c.dealer_wo_so || c.wo_so),\n                cleanText(c.model),',
+        '                cleanText(c.dealer_wo_so || c.wo_so),\n'
+        '                cleanText((typeof window !== "undefined" && window.SDLGInputClaimLock && typeof window.SDLGInputClaimLock.generateDummyWo === "function") ? window.SDLGInputClaimLock.generateDummyWo(c) : ""),\n'
+        '                cleanText(c.dealer_wo_so || c.wo_so) ? "Real" : "Dummy",\n'
+        '                cleanText(c.model),',
+    ),
+])
+
 for old, new in replacements:
     if old in app:
         app = app.replace(old, new, 1)
