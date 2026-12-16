@@ -205,3 +205,7 @@ if date_id_fix_script.exists() and site_app.exists():
 master_redesign_script = Path("scripts/apply_master_data_redesign.py")
 if master_redesign_script.exists() and site_app.exists():
     subprocess.run([sys.executable, str(master_redesign_script), str(site_app)], check=True)
+
+perf_hardening_script = Path("scripts/apply_fullstack_perf_hardening.py")
+if perf_hardening_script.exists() and site_app.exists():
+    subprocess.run([sys.executable, str(perf_hardening_script), str(site_app)], check=True)
