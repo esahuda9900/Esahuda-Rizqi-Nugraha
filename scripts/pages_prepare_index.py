@@ -183,3 +183,7 @@ branding_script = Path("scripts/apply_identity_branding.py")
 site_app = Path("_site/app.html")
 if branding_script.exists() and site_app.exists():
     subprocess.run([sys.executable, str(branding_script), str(site_app)], check=True)
+
+part_price_script = Path("scripts/apply_part_price_editor.py")
+if part_price_script.exists() and site_app.exists():
+    subprocess.run([sys.executable, str(part_price_script), str(site_app)], check=True)
