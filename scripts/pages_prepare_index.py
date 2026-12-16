@@ -187,3 +187,9 @@ if branding_script.exists() and site_app.exists():
 part_price_script = Path("scripts/apply_part_price_editor.py")
 if part_price_script.exists() and site_app.exists():
     subprocess.run([sys.executable, str(part_price_script), str(site_app)], check=True)
+
+typography_script = Path("scripts/apply_typography_clarity.py")
+if typography_script.exists():
+    targets = [str(p) for p in [INDEX, site_app] if p.exists()]
+    if targets:
+        subprocess.run([sys.executable, str(typography_script), *targets], check=True)
