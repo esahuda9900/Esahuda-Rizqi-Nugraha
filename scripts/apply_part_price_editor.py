@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Injects inline Sparepart Price Editor on SDLG Input (Replacement Record Details)
+"""Injects inline Sparepart Price & Currency Editor on SDLG Input (Replacement Record Details)
 connected directly to Supabase via update_sdlg_claim with live recalculation,
-historical DB reference price suggestions, and instant React state sync.
+CNY/USD/IDR currency switcher, historical DB reference price suggestions,
+and instant React state sync.
 """
 from pathlib import Path
 import sys
@@ -24,7 +25,11 @@ replacements = [
         '<style id="sdlg-part-price-editor-css">'
         ".sdlg-parts-edit-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}"
         ".sdlg-parts-edit-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}"
-        ".sdlg-parts-currency-pill{display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;background:#f1f5f9;border:1px solid #cbd5e1;color:#0f172a;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:10.5px;font-weight:800}"
+        ".sdlg-currency-switch{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:8px;background:#f1f5f9;border:1px solid #cbd5e1}"
+        ".sdlg-currency-opt{border:0;background:transparent;color:#475569;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:6px;cursor:pointer;line-height:1.2;transition:background-color 120ms ease,color 120ms ease}"
+        ".sdlg-currency-opt:hover:not(.is-active):not(:disabled){background:#e2e8f0;color:#0f172a}"
+        ".sdlg-currency-opt.is-active{background:#0f172a;color:#fff;box-shadow:0 1px 2px rgba(15,23,42,0.18)}"
+        ".sdlg-currency-opt:disabled{opacity:0.55;cursor:not-allowed}"
         ".sdlg-parts-status-pill{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:10.5px;font-weight:700}"
         ".sdlg-parts-status-pill.is-dirty{background:#fffbeb;border:1px solid #fcd34d;color:#b45309}"
         ".sdlg-parts-status-pill.is-saved{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534}"
@@ -46,11 +51,12 @@ replacements = [
         '        tab === "sdlginput" && isAdmin && (React.createElement(SDLGPortalInputPage, { claims, selectedClaimId: sdlgInputClaimId, onSelectClaim: selectSdlgInputClaim, onBack: () => setTab("list"), onNotify: showToast, claimsLoading: loading })),',
         '        tab === "sdlginput" && isAdmin && (React.createElement(SDLGPortalInputPage, { claims, selectedClaimId: sdlgInputClaimId, onSelectClaim: selectSdlgInputClaim, onBack: () => setTab("list"), onNotify: showToast, claimsLoading: loading, onClaimUpdated: (updatedRow) => { if (!updatedRow || !updatedRow.claim_id) return; const norm = (typeof SDLG_DATA_MODEL !== "undefined" && typeof SDLG_DATA_MODEL.normalizeClaim === "function") ? (SDLG_DATA_MODEL.normalizeClaim(updatedRow) || updatedRow) : updatedRow; setClaims(prev => prev.map(c => String(c.claim_id) === String(norm.claim_id) ? norm : c)); } })),',
     ),
-    # 2) Accept onClaimUpdated prop + add inline part price state inside SDLGPortalInputPage
+    # 2) Accept onClaimUpdated prop + add inline part price & currency state inside SDLGPortalInputPage
     (
         'function SDLGPortalInputPage({ claims, selectedClaimId, onSelectClaim, onBack, onNotify, claimsLoading }) {',
         'function SDLGPortalInputPage({ claims, selectedClaimId, onSelectClaim, onBack, onNotify, claimsLoading, onClaimUpdated }) {\n'
         '    const [partPriceDrafts, setPartPriceDrafts] = useState({});\n'
+        '    const [currencyDraft, setCurrencyDraft] = useState("");\n'
         '    const [partPriceSaving, setPartPriceSaving] = useState(false);\n'
         '    const [partPriceError, setPartPriceError] = useState("");\n'
         '    const [partPriceSavedAt, setPartPriceSavedAt] = useState("");\n'
@@ -62,6 +68,7 @@ replacements = [
         '    const [claimSearch, setClaimSearch] = useState("");\n'
         '    useEffect(() => {\n'
         '        setPartPriceDrafts({});\n'
+        '        setCurrencyDraft("");\n'
         '        setPartPriceError("");\n'
         '        setPartPriceSavedAt("");\n'
         '    }, [selectedClaim?.claim_id, selectedClaim?.last_updated]);',
@@ -73,7 +80,13 @@ replacements = [
         '      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div style="font-size:11px;color:#64748b">Skema extended berlaku untuk unit dengan Bill of Lading Date tahun 2026 (pengiriman China → Indonesia). Arrival Date adalah tanggal tiba unit ke yard dealer ITR.</div><a href="https://crm.sdlg.com/main.aspx?appid=2097e5d7-73ca-4f97-aae3-94c5e34bea39&forceUCI=1&pagetype=entityrecord&etn=new_srv_workorder" target="_blank" rel="noreferrer" class="primary-btn" style="text-decoration:none">↗ Buka Dealer Portal</a></div>`;',
         '`;\n'
         '\n'
-        '    const claimCurrency = (typeof effectiveClaimCurrency === "function" ? effectiveClaimCurrency(selectedClaim) : (selectedClaim.currency || "CNY")) || "CNY";\n'
+        '    const rawStoredCurrency = String(selectedClaim.currency || "").trim().toUpperCase();\n'
+        '    const fallbackCurrency = (typeof effectiveClaimCurrency === "function" ? effectiveClaimCurrency(selectedClaim) : "CNY") || "CNY";\n'
+        '    const storedClaimCurrency = ["USD", "CNY", "IDR"].includes(rawStoredCurrency)\n'
+        '        ? rawStoredCurrency\n'
+        '        : (["USD", "CNY", "IDR"].includes(fallbackCurrency) ? fallbackCurrency : "CNY");\n'
+        '    const claimCurrency = currencyDraft || storedClaimCurrency;\n'
+        '    const isCurrencyDirty = Boolean(currencyDraft && currencyDraft !== storedClaimCurrency);\n'
         '    const parsePriceValue = (raw) => {\n'
         '        const s = String(raw ?? "").trim();\n'
         '        if (!s) return 0;\n'
@@ -142,11 +155,11 @@ replacements = [
         '        const copyLine = `${i + 1}\\t${failure}\\t${replace}\\t${desc}\\t${qtyDisplay}\\t${fmt2(effectiveUnitPrice)}\\t${fmt2(effectiveAmount)}`;\n'
         '        return { idx: i, raw: p, failure, replace, desc, qtyVal, qtyDisplay, storedUnitPrice, inputValue, parsedPrice, effectiveUnitPrice, effectiveAmount, isDirty, refHit, copyLine };\n'
         '    });\n'
-        '    const hasPartPriceChanges = editablePartRows.some(r => r.isDirty);\n'
+        '    const hasPartPriceChanges = isCurrencyDirty || editablePartRows.some(r => r.isDirty);\n'
         '    const livePartsTotal = parts.length ? roundMoney(editablePartRows.reduce((acc, r) => acc + r.effectiveAmount, 0)) : portalFin.partsTotal;\n'
         '    const liveTotalAmount = roundMoney(livePartsTotal + portalFin.labourAmount + portalFin.mileageAmount + portalFin.otherAmount);\n'
         '    const handleSavePartPrices = async () => {\n'
-        '        if (partPriceSaving || !parts.length) return;\n'
+        '        if (partPriceSaving || (!parts.length && !isCurrencyDirty)) return;\n'
         '        const invalidRow = editablePartRows.find(r => r.parsedPrice == null || r.parsedPrice < 0);\n'
         '        if (invalidRow) {\n'
         '            const msg = `Harga sparepart baris #${invalidRow.idx + 1} tidak valid. Masukkan angka >= 0.`;\n'
@@ -164,6 +177,7 @@ replacements = [
         '            });\n'
         '            const nowIso = new Date().toISOString();\n'
         '            const payload = {\n'
+        '                currency: claimCurrency,\n'
         '                parts: nextParts,\n'
         '                parts_total: livePartsTotal,\n'
         '                total_amount: liveTotalAmount,\n'
@@ -194,14 +208,15 @@ replacements = [
         '                } catch (_) {}\n'
         '            }\n'
         '            if (typeof onClaimUpdated === "function") {\n'
-        '                onClaimUpdated(savedRow || { ...selectedClaim, parts: nextParts, parts_total: livePartsTotal, total_amount: liveTotalAmount, last_updated: nowIso });\n'
+        '                onClaimUpdated(savedRow || { ...selectedClaim, currency: claimCurrency, parts: nextParts, parts_total: livePartsTotal, total_amount: liveTotalAmount, last_updated: nowIso });\n'
         '            }\n'
         '            setPartPriceDrafts({});\n'
+        '            setCurrencyDraft("");\n'
         '            const t = new Date();\n'
         '            setPartPriceSavedAt(`${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}:${String(t.getSeconds()).padStart(2, "0")}`);\n'
-        '            if (typeof onNotify === "function") onNotify(`✅ Harga sparepart tersimpan ke Supabase (Parts Total: ${claimCurrency} ${fmt2(livePartsTotal)} · Total Claim: ${claimCurrency} ${fmt2(liveTotalAmount)})`);\n'
+        '            if (typeof onNotify === "function") onNotify(`Harga & mata uang tersimpan ke Supabase (Parts Total: ${claimCurrency} ${fmt2(livePartsTotal)} | Total Claim: ${claimCurrency} ${fmt2(liveTotalAmount)})`);\n'
         '        } catch (e) {\n'
-        '            const msg = e?.code === "40001"\n'
+        '            const msg = (e?.code === "40001" || e?.code === "PT409" || e?.status === 409)\n'
         '                ? "Klaim sudah berubah di tab/user lain. Muat ulang halaman sebelum menyimpan ulang."\n'
         '                : e?.code === "42501"\n'
         '                    ? "Akses ditolak: akun ini tidak memiliki izin edit klaim di database."\n'
@@ -219,7 +234,7 @@ replacements = [
         '        { key: "totalAmount", label: "Total Amount Claimed", value: fmt2(liveTotalAmount) }\n'
         '    ];',
     ),
-    # 5) Render interactive Replacement Record Details + Other Cost Details + footer right below html
+    # 5) Render interactive Replacement Record Details + Currency Switcher + Other Cost Details + footer
     (
         '        React.createElement("div", { dangerouslySetInnerHTML: { __html: html } }));',
         '        React.createElement("div", { dangerouslySetInnerHTML: { __html: html } }),\n'
@@ -229,14 +244,23 @@ replacements = [
         '                    React.createElement("div", { className: "eyebrow" }, "Dealer Portal"),\n'
         '                    React.createElement("div", { style: { fontSize: 16, fontWeight: 800, color: "#0f172a", marginBottom: 4, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" } },\n'
         '                        "Replacement Record Details",\n'
-        '                        React.createElement("span", { className: "sdlg-parts-currency-pill" }, claimCurrency),\n'
+        '                        React.createElement("div", { className: "sdlg-currency-switch", role: "group", "aria-label": "Pilih Mata Uang Klaim" },\n'
+        '                            ["CNY", "USD", "IDR"].map(cur =>\n'
+        '                                React.createElement("button", {\n'
+        '                                    key: cur,\n'
+        '                                    type: "button",\n'
+        '                                    disabled: partPriceSaving,\n'
+        '                                    className: "sdlg-currency-opt" + (claimCurrency === cur ? " is-active" : ""),\n'
+        '                                    title: `Ganti mata uang klaim ke ${cur}`,\n'
+        '                                    onClick: () => { setPartPriceError(""); setCurrencyDraft(cur === storedClaimCurrency ? "" : cur); }\n'
+        '                                }, cur))),\n'
         '                        hasPartPriceChanges\n'
         '                            ? React.createElement("span", { className: "sdlg-parts-status-pill is-dirty" }, "Belum disimpan")\n'
         '                            : (partPriceSavedAt ? React.createElement("span", { className: "sdlg-parts-status-pill is-saved" }, `Tersimpan ${partPriceSavedAt}`) : null)),\n'
-        '                    React.createElement("div", { style: { fontSize: 12.5, color: "#475569" } }, `${parts.length} part dari claim. Edit Unit Price langsung di tabel lalu klik Simpan Harga ke DB (atau tekan Enter).`)),\n'
-        '                parts.length > 0 && React.createElement("div", { className: "sdlg-parts-edit-actions" },\n'
-        '                    hasPartPriceChanges && React.createElement("button", { type: "button", className: "sdlg-parts-reset-btn", disabled: partPriceSaving, onClick: () => { setPartPriceDrafts({}); setPartPriceError(""); } }, "Reset"),\n'
-        '                    React.createElement("button", { type: "button", className: "sdlg-parts-save-btn", disabled: !hasPartPriceChanges || partPriceSaving, onClick: handleSavePartPrices }, partPriceSaving ? "Menyimpan..." : "💾 Simpan Harga ke DB"))),\n'
+        '                    React.createElement("div", { style: { fontSize: 12.5, color: "#475569" } }, `${parts.length} part dari claim. Pilih mata uang (CNY/USD/IDR) & edit Unit Price langsung di tabel lalu klik Simpan Harga ke DB (atau tekan Enter).`)),\n'
+        '                (parts.length > 0 || isCurrencyDirty) && React.createElement("div", { className: "sdlg-parts-edit-actions" },\n'
+        '                    hasPartPriceChanges && React.createElement("button", { type: "button", className: "sdlg-parts-reset-btn", disabled: partPriceSaving, onClick: () => { setPartPriceDrafts({}); setCurrencyDraft(""); setPartPriceError(""); } }, "Reset"),\n'
+        '                    React.createElement("button", { type: "button", className: "sdlg-parts-save-btn", disabled: !hasPartPriceChanges || partPriceSaving, onClick: handleSavePartPrices }, partPriceSaving ? "Menyimpan..." : "Simpan Harga ke DB"))),\n'
         '            partPriceError && React.createElement("div", { role: "alert", style: { marginBottom: 10, padding: "9px 12px", borderRadius: 9, background: "#fef2f2", border: "1px solid #fecaca", color: "#991b1b", fontSize: 11.5, fontWeight: 700 } }, partPriceError),\n'
         '            parts.length ? React.createElement("div", { style: { overflowX: "auto" } },\n'
         '                React.createElement("table", { style: { width: "100%", borderCollapse: "collapse", fontSize: 13 } },\n'
@@ -248,10 +272,10 @@ replacements = [
         '                        editablePartRows.map(r =>\n'
         '                            React.createElement("tr", { key: r.idx, "data-sdlg-part": r.copyLine },\n'
         '                                React.createElement("td", { style: { padding: "8px", borderBottom: "1px solid #f1f5f9" } }, r.idx + 1),\n'
-        '                                React.createElement("td", { style: { padding: "8px", borderBottom: "1px solid #f1f5f9", fontFamily: "var(--sdlg-font-mono)", fontWeight: 600 } }, r.failure || "—"),\n'
-        '                                React.createElement("td", { style: { padding: "8px", borderBottom: "1px solid #f1f5f9", fontFamily: "var(--sdlg-font-mono)", fontWeight: 600 } }, r.replace || "—"),\n'
-        '                                React.createElement("td", { style: { padding: "8px", borderBottom: "1px solid #f1f5f9" } }, r.desc || "—"),\n'
-        '                                React.createElement("td", { style: { padding: "8px", borderBottom: "1px solid #f1f5f9", fontWeight: 700 } }, r.qtyDisplay === "" ? "—" : r.qtyDisplay),\n'
+        '                                React.createElement("td", { style: { padding: "8px", borderBottom: "1px solid #f1f5f9", fontFamily: "var(--sdlg-font-mono)", fontWeight: 600 } }, r.failure || "-"),\n'
+        '                                React.createElement("td", { style: { padding: "8px", borderBottom: "1px solid #f1f5f9", fontFamily: "var(--sdlg-font-mono)", fontWeight: 600 } }, r.replace || "-"),\n'
+        '                                React.createElement("td", { style: { padding: "8px", borderBottom: "1px solid #f1f5f9" } }, r.desc || "-"),\n'
+        '                                React.createElement("td", { style: { padding: "8px", borderBottom: "1px solid #f1f5f9", fontWeight: 700 } }, r.qtyDisplay === "" ? "-" : r.qtyDisplay),\n'
         '                                React.createElement("td", { style: { padding: "8px", borderBottom: "1px solid #f1f5f9", textAlign: "right" } },\n'
         '                                    React.createElement("div", { style: { display: "inline-flex", flexDirection: "column", alignItems: "flex-end" } },\n'
         '                                        React.createElement("input", {\n'
@@ -261,6 +285,7 @@ replacements = [
         '                                            className: "sdlg-part-price-input" + (r.isDirty ? " is-dirty" : (r.effectiveUnitPrice === 0 ? " is-zero" : "")),\n'
         '                                            value: r.inputValue,\n'
         '                                            disabled: partPriceSaving,\n'
+        '                                            onFocus: e => { if (String(e.target.value).trim() === "0") e.target.select(); },\n'
         '                                            onChange: e => { const v = e.target.value; setPartPriceError(""); setPartPriceDrafts(prev => ({ ...prev, [r.idx]: v })); },\n'
         '                                            onKeyDown: e => { if (e.key === "Enter" && hasPartPriceChanges && !partPriceSaving) { e.preventDefault(); handleSavePartPrices(); } }\n'
         '                                        }),\n'
@@ -277,7 +302,7 @@ replacements = [
         '                                        className: "sdlg-btn-copy" + (copiedKey === ("part-" + r.idx) ? " is-copied" : ""),\n'
         '                                        style: { border: "1px solid #cbd5e1", background: "#fff", borderRadius: 7, padding: "5px 9px", fontSize: 10.5, fontWeight: 800, cursor: "pointer" },\n'
         '                                        onClick: () => copyInlineText("part-" + r.idx, r.copyLine)\n'
-        '                                    }, copiedKey === ("part-" + r.idx) ? "✓ Copied" : "Copy"))))),\n'
+        '                                    }, copiedKey === ("part-" + r.idx) ? "Copied" : "Copy"))))),\n'
         '                    React.createElement("tfoot", null,\n'
         '                        React.createElement("tr", { style: { background: "#f8fafc" } },\n'
         '                            React.createElement("td", { colSpan: 6, style: { padding: "9px 8px", textAlign: "right", fontWeight: 700, color: "#334155", borderTop: "1px solid #e2e8f0" } }, `PARTS TOTAL (${claimCurrency})`),\n'
@@ -297,7 +322,7 @@ replacements = [
         '                                className: "sdlg-btn-copy" + (copiedKey === ("cost-" + f.key) ? " is-copied" : ""),\n'
         '                                style: { border: "1px solid #bfdbfe", background: "#eff6ff", color: "#2563eb", borderRadius: 8, padding: "6px 14px", fontSize: 12, fontWeight: 700, cursor: "pointer" },\n'
         '                                onClick: () => copyInlineText("cost-" + f.key, f.value)\n'
-        '                            }, copiedKey === ("cost-" + f.key) ? "✓ Copied" : "Copy")),\n'
+        '                            }, copiedKey === ("cost-" + f.key) ? "Copied" : "Copy")),\n'
         '                        React.createElement("input", {\n'
         '                            id: "sdlg_" + f.key,\n'
         '                            "data-sdlg-field": "",\n'
@@ -308,8 +333,8 @@ replacements = [
         '                            style: { width: "100%", boxSizing: "border-box", border: "1px solid #cbd5e1", borderRadius: 10, padding: "10px 14px", fontSize: 13, fontWeight: 700, background: "#f8fafc", color: "#0f172a" }\n'
         '                        }))))),\n'
         '        React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" } },\n'
-        '            React.createElement("div", { style: { fontSize: 11, color: "#64748b" } }, "Skema extended berlaku untuk unit dengan Bill of Lading Date tahun 2026 (pengiriman China \\u2192 Indonesia). Arrival Date adalah tanggal tiba unit ke yard dealer ITR."),\n'
-        '            React.createElement("a", { href: "https://crm.sdlg.com/main.aspx?appid=2097e5d7-73ca-4f97-aae3-94c5e34bea39&forceUCI=1&pagetype=entityrecord&etn=new_srv_workorder", target: "_blank", rel: "noreferrer", className: "primary-btn", style: { textDecoration: "none" } }, "\\u2197 Buka Dealer Portal")));',
+        '            React.createElement("div", { style: { fontSize: 12.5, color: "#475569" } }, "Skema extended berlaku untuk unit dengan Bill of Lading Date tahun 2026 (pengiriman China -> Indonesia). Arrival Date adalah tanggal tiba unit ke yard dealer ITR."),\n'
+        '            React.createElement("a", { href: "https://crm.sdlg.com/main.aspx?appid=2097e5d7-73ca-4f97-aae3-94c5e34bea39&forceUCI=1&pagetype=entityrecord&etn=new_srv_workorder", target: "_blank", rel: "noreferrer", className: "primary-btn", style: { textDecoration: "none" } }, "Buka Dealer Portal")));',
     ),
 ]
 
