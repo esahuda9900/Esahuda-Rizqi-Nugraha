@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Bundle local JS modules (24 -> 1) and local CSS stylesheets (3 -> 1) in _site/app.html.
+"""Bundle local JS modules (24 -> 1) and safely bundle/minify local CSS stylesheets in _site/app.html.
 
-- Preserves exact DOM execution/cascade order and all original files in _site/modules/ and _site/styles/
-  so CI contract tests and external references remain 100% compatible.
+- Preserves exact DOM execution and CSS cascade order (never hoists styles/theme.css above inline <style> blocks).
+- Uses a selector/calc-safe CSS minifier (never strips spaces around ':', '+', '>', '~').
+- Preserves all original files in _site/modules/ and _site/styles/ for CI contract compatibility.
 - Validates the generated JS bundle with `node --check` before rewriting _site/app.html.
-- Uses content-hash cache-busting (?v=<sha8>) for instant browser updates without stale cache bugs.
 """
 from hashlib import sha256
 from pathlib import Path
@@ -15,9 +15,11 @@ import sys
 
 
 def minify_css(css: str) -> str:
+    """Safe CSS minifier: strips comments and redundant whitespace without breaking
+    descendant pseudo-selectors (`) :is(...)`) or `calc(a + b)` expressions."""
     css = re.sub(r"/\*[\s\S]*?\*/", "", css)
     css = re.sub(r"\s+", " ", css)
-    css = re.sub(r"\s*([{}:;,>+~])\s*", r"\1", css)
+    css = re.sub(r"\s*([{};])\s*", r"\1", css)
     css = css.replace(";}", "}")
     return css.strip()
 
@@ -61,7 +63,6 @@ def bundle_js(site_dir: Path, html: str) -> tuple[str, int, float]:
         f'<script src="./assets/sdlg-modules.bundle.js?v={digest}"></script>'
     )
 
-    # Replace first local script with the single bundle tag, remove the rest
     first_replaced = False
 
     def _repl(match: re.Match) -> str:
@@ -72,50 +73,81 @@ def bundle_js(site_dir: Path, html: str) -> tuple[str, int, float]:
         return ""
 
     new_html = pattern.sub(_repl, html)
-    # Collapse any consecutive blank lines left behind by removed tags
     new_html = re.sub(r"\n[ \t]*\n([ \t]*\n)+", "\n\n", new_html)
     return new_html, len(matches), len(bundle_code.encode("utf-8")) / 1024
 
 
-def bundle_css(site_dir: Path, html: str) -> tuple[str, int, float]:
+def bundle_css(site_dir: Path, html: str) -> tuple[str, int, int, float]:
+    """Cascade-safe CSS bundling: only merges local stylesheet <link> tags that are NOT
+    separated by any <style> tag, preserving exact specificity/override order."""
     pattern = re.compile(
         r'<link\b[^>]*rel="stylesheet"[^>]*href="(styles/[^"?]+\.css)(?:\?[^"]*)?"[^>]*>'
     )
     matches = list(pattern.finditer(html))
-    if len(matches) < 2:
-        return html, 0, 0.0
+    if not matches:
+        return html, 0, 0, 0.0
 
-    chunks = []
+    # Partition matches into cascade-safe groups (split whenever a <style> tag appears between two <link>s)
+    groups: list[list[re.Match]] = []
     for m in matches:
-        rel = m.group(1)
-        p = site_dir / rel
-        if not p.exists():
-            return html, 0, 0.0
-        chunks.append(p.read_text(encoding="utf-8", errors="replace").lstrip("\ufeff"))
+        if not groups:
+            groups.append([m])
+        else:
+            between = html[groups[-1][-1].end():m.start()]
+            if re.search(r"<style\b", between, re.I):
+                groups.append([m])
+            else:
+                groups[-1].append(m)
 
-    raw_css = "\n".join(chunks)
-    min_css = minify_css(raw_css)
-    out_path = site_dir / "styles" / "sdlg-styles.bundle.min.css"
-    out_path.write_text(min_css, encoding="utf-8")
+    total_saved_bytes = 0
+    replacements: list[tuple[int, int, str]] = []
 
-    digest = sha256(min_css.encode("utf-8")).hexdigest()[:8]
-    bundle_tag = (
-        f'<link rel="stylesheet" id="sdlg-industrial-theme" '
-        f'href="styles/sdlg-styles.bundle.min.css?v={digest}" data-sdlg-css-bundle="1" />'
-    )
+    for idx, grp in enumerate(groups):
+        chunks = []
+        raw_bytes = 0
+        for m in grp:
+            rel = m.group(1)
+            p = site_dir / rel
+            if not p.exists():
+                return html, 0, 0, 0.0
+            txt = p.read_text(encoding="utf-8", errors="replace").lstrip("\ufeff")
+            raw_bytes += len(txt.encode("utf-8"))
+            chunks.append(txt)
 
-    first_replaced = False
+        min_css = minify_css("\n".join(chunks))
+        min_bytes = len(min_css.encode("utf-8"))
+        total_saved_bytes += raw_bytes - min_bytes
+        digest = sha256(min_css.encode("utf-8")).hexdigest()[:8]
 
-    def _repl(match: re.Match) -> str:
-        nonlocal first_replaced
-        if not first_replaced:
-            first_replaced = True
-            return bundle_tag
-        return ""
+        if len(grp) == 1 and "theme.css" in grp[0].group(1):
+            out_name = "sdlg-theme.min.css"
+            tag_id = 'id="sdlg-industrial-theme" '
+        elif idx == 0:
+            out_name = "sdlg-base.bundle.min.css"
+            tag_id = 'id="sdlg-base-styles" '
+        else:
+            out_name = f"sdlg-layer-{idx}.bundle.min.css"
+            tag_id = f'id="sdlg-layer-{idx}-styles" '
 
-    new_html = pattern.sub(_repl, html)
-    saved_kb = (len(raw_css.encode("utf-8")) - len(min_css.encode("utf-8"))) / 1024
-    return new_html, len(matches), saved_kb
+        out_path = site_dir / "styles" / out_name
+        out_path.write_text(min_css, encoding="utf-8")
+
+        bundle_tag = (
+            f'<link rel="stylesheet" {tag_id}'
+            f'href="styles/{out_name}?v={digest}" data-sdlg-css-bundle="1" />'
+        )
+
+        # Replace first match in group with bundle_tag, remove subsequent matches in the same group
+        replacements.append((grp[0].start(), grp[0].end(), bundle_tag))
+        for m in grp[1:]:
+            replacements.append((m.start(), m.end(), ""))
+
+    # Apply replacements from back to front so offsets stay exact
+    new_html = html
+    for start, end, repl in sorted(replacements, key=lambda x: x[0], reverse=True):
+        new_html = new_html[:start] + repl + new_html[end:]
+
+    return new_html, len(matches), len(groups), total_saved_bytes / 1024
 
 
 def main() -> None:
@@ -126,12 +158,12 @@ def main() -> None:
 
     html = app_html.read_text(encoding="utf-8", errors="replace")
     html, js_count, js_kb = bundle_js(site_dir, html)
-    html, css_count, css_saved_kb = bundle_css(site_dir, html)
+    html, css_in, css_out, css_saved_kb = bundle_css(site_dir, html)
     app_html.write_text(html, encoding="utf-8")
     print(
         f"Static asset bundling applied to {app_html}: "
         f"JS {js_count}->1 ({js_kb:.1f} KB, node --check OK), "
-        f"CSS {css_count}->1 (saved {css_saved_kb:.1f} KB)"
+        f"CSS {css_in}->{css_out} cascade-safe (saved {css_saved_kb:.1f} KB)"
     )
 
 

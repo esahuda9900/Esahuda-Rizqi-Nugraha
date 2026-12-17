@@ -136,7 +136,7 @@ def minify_style_block(match: re.Match) -> str:
     open_tag, css, close_tag = match.group(1), match.group(2), match.group(3)
     css = re.sub(r"/\*[\s\S]*?\*/", "", css)
     css = re.sub(r"\s+", " ", css)
-    css = re.sub(r"\s*([{}:;,>+~])\s*", r"\1", css)
+    css = re.sub(r"\s*([{};])\s*", r"\1", css)
     css = css.replace(";}", "}")
     return f"{open_tag}{css.strip()}{close_tag}"
 
