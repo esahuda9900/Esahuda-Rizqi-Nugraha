@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Injects full inline Sparepart Editor (Add/Edit/Delete + Primary Cause Classification
-+ Autocomplete + Price & Currency) on SDLG Input (Replacement Record Details),
-connected directly to Supabase via update_sdlg_claim with live recalculation,
-parts_master + historical DB autocomplete, causing_part_no sync, CNY/USD/IDR
-currency switcher, and instant React state sync.
++ Autocomplete + Price & Currency) AND interactive Report Naming Card (Smart Cause
+Analysis Extraction + SDLG Claim No. FW... editor synced to Supabase dealer_claim_no)
+on SDLG Input, connected directly to Supabase via update_sdlg_claim.
 """
 from pathlib import Path
+import re
 import sys
 
 target = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("_site/app.html")
@@ -18,6 +18,15 @@ applied = 0
 if 'id="sdlg-part-price-editor-css"' in app and "handleSavePartPrices" in app:
     print(f"Part price editor already applied to {target}")
     raise SystemExit(0)
+
+# Remove static Report Naming card from the dangerouslySetInnerHTML block so it is
+# replaced cleanly by our interactive React Report Naming card (no duplicate card).
+app, removed_static_report = re.subn(
+    r'\s*<div class="card card-pad"[^>]*>[^`]*?data-sdlg-copy-report-name[^`]*?</div></div>\n?',
+    '\n',
+    app,
+    count=1,
+)
 
 replacements = [
     # 0) Inject clean scoped CSS right before </head>
@@ -76,6 +85,12 @@ replacements = [
         ".sdlg-part-suggest-no{font-family:var(--sdlg-font-mono,ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace);font-size:12px;font-weight:700;color:#0f172a}"
         ".sdlg-part-suggest-price{font-family:var(--sdlg-font-mono,ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace);font-size:10.5px;font-weight:700;color:#0369a1;background:#e0f2fe;padding:1px 6px;border-radius:999px;white-space:nowrap}"
         ".sdlg-part-suggest-desc{font-size:11.5px;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+        ".sdlg-report-card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin-bottom:14px}"
+        ".sdlg-report-controls{display:grid;grid-template-columns:minmax(220px,1.25fr) minmax(240px,1.75fr);gap:10px;margin:10px 0}"
+        "@media(max-width:720px){.sdlg-report-controls{grid-template-columns:1fr}}"
+        ".sdlg-report-field-label{display:block;font-size:11px;font-weight:700;color:#475569;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.03em}"
+        ".sdlg-report-inline-row{display:flex;gap:8px;align-items:center}"
+        ".sdlg-report-preview{font-family:var(--sdlg-font-mono,ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace);font-size:13px;font-weight:600;line-height:1.55;color:#0f172a;word-break:break-word;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:11px 14px}"
         "</style>\n</head>",
     ),
     # 1) Pass onClaimUpdated from App() into SDLGPortalInputPage
@@ -83,7 +98,7 @@ replacements = [
         '        tab === "sdlginput" && isAdmin && (React.createElement(SDLGPortalInputPage, { claims, selectedClaimId: sdlgInputClaimId, onSelectClaim: selectSdlgInputClaim, onBack: () => setTab("list"), onNotify: showToast, claimsLoading: loading })),',
         '        tab === "sdlginput" && isAdmin && (React.createElement(SDLGPortalInputPage, { claims, selectedClaimId: sdlgInputClaimId, onSelectClaim: selectSdlgInputClaim, onBack: () => setTab("list"), onNotify: showToast, claimsLoading: loading, onClaimUpdated: (updatedRow) => { if (!updatedRow || !updatedRow.claim_id) return; const norm = (typeof SDLG_DATA_MODEL !== "undefined" && typeof SDLG_DATA_MODEL.normalizeClaim === "function") ? (SDLG_DATA_MODEL.normalizeClaim(updatedRow) || updatedRow) : updatedRow; setClaims(prev => prev.map(c => String(c.claim_id) === String(norm.claim_id) ? norm : c)); } })),',
     ),
-    # 2) Accept onClaimUpdated prop + add inline part rows, autocomplete, primary cause, price & currency state inside SDLGPortalInputPage
+    # 2) Accept onClaimUpdated prop + add inline part rows, autocomplete, primary cause, report naming, price & currency state inside SDLGPortalInputPage
     (
         'function SDLGPortalInputPage({ claims, selectedClaimId, onSelectClaim, onBack, onNotify, claimsLoading }) {',
         'function SDLGPortalInputPage({ claims, selectedClaimId, onSelectClaim, onBack, onNotify, claimsLoading, onClaimUpdated }) {\n'
@@ -96,6 +111,11 @@ replacements = [
         '    const [partsMasterCatalog, setPartsMasterCatalog] = useState([]);\n'
         '    const [suggestState, setSuggestState] = useState(null);\n'
         '    const [pendingFocusUid, setPendingFocusUid] = useState("");\n'
+        '    const [reportClaimNoDraft, setReportClaimNoDraft] = useState(null);\n'
+        '    const [reportDefectDraft, setReportDefectDraft] = useState(null);\n'
+        '    const [reportClaimSaving, setReportClaimSaving] = useState(false);\n'
+        '    const [reportClaimError, setReportClaimError] = useState("");\n'
+        '    const [reportClaimSavedAt, setReportClaimSavedAt] = useState("");\n'
         '    const partInputRefs = React.useRef({});',
     ),
     # 3) Reset drafts when switching claims or after server update + fetch parts_master once
@@ -108,6 +128,10 @@ replacements = [
         '        setPartPriceError("");\n'
         '        setPartPriceSavedAt("");\n'
         '        setSuggestState(null);\n'
+        '        setReportClaimNoDraft(null);\n'
+        '        setReportDefectDraft(null);\n'
+        '        setReportClaimError("");\n'
+        '        setReportClaimSavedAt("");\n'
         '    }, [selectedClaim?.claim_id, selectedClaim?.last_updated]);\n'
         '    useEffect(() => {\n'
         '        let cancelled = false;\n'
@@ -145,6 +169,140 @@ replacements = [
         '      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div style="font-size:11px;color:#64748b">Skema extended berlaku untuk unit dengan Bill of Lading Date tahun 2026 (pengiriman China → Indonesia). Arrival Date adalah tanggal tiba unit ke yard dealer ITR.</div><a href="https://crm.sdlg.com/main.aspx?appid=2097e5d7-73ca-4f97-aae3-94c5e34bea39&forceUCI=1&pagetype=entityrecord&etn=new_srv_workorder" target="_blank" rel="noreferrer" class="primary-btn" style="text-decoration:none">↗ Buka Dealer Portal</a></div>`;',
         '`;\n'
         '\n'
+        '    const extractSmartDefect = (claimObj, primaryDesc) => {\n'
+        '        const causeText = String(claimObj?.cause_analyze || "").replace(/\\r/g, "");\n'
+        '        const faultText = String(claimObj?.fault_description || "").replace(/[\\r\\n]+/g, " ").replace(/\\s{2,}/g, " ").trim();\n'
+        '        const partHint = String(primaryDesc || claimObj?.causing_part_desc || "").trim();\n'
+        '        const cleanPhrase = (raw) => String(raw || "")\n'
+        '            .replace(/^(?:that|the|a|an)\\s+/i, "")\n'
+        '            .replace(/\\b(?:is|was|were|are)\\s+(?=(?:damage|damaged|broken|leak|leaking|jammed|stuck|cracked|burnt|worn|collapsed|loose|faulty|noise|noisy|short|defective|malfunction|rusak|bocor|patah|pecah|macet)\\b)/i, "")\n'
+        '            .replace(/[.,;:]+$/g, "")\n'
+        '            .replace(/\\s{2,}/g, " ")\n'
+        '            .trim();\n'
+        '        const defectWordRe = /\\b(damage|damaged|broken|leak|leaking|leakage|jammed|stuck|crack|cracked|burnt|burn|worn|collapsed|loose|faulty|noise|noisy|short|defective|malfunction|fail|failed|failure|blown|seized|bent|rusak|bocor|patah|pecah|macet)\\b/i;\n'
+        '        const ignoreLineRe = /^(?:this\\s+machine\\s+using|engine\\s+pn|supplier\\s+code|check\\s+.+\\((?:good|ok|normal)\\)|replace\\s+fuel\\s+filter)/i;\n'
+        '        if (causeText.trim()) {\n'
+        '            const sentences = causeText\n'
+        '                .split(/(?<=[.!?;])\\s+|\\n+/)\n'
+        '                .map(s => s.trim())\n'
+        '                .filter(s => s && !ignoreLineRe.test(s));\n'
+        '            const candidates = [];\n'
+        '            for (let i = 0; i < sentences.length; i++) {\n'
+        '                const sent = sentences[i];\n'
+        '                const m = sent.match(/(?:after\\s+inspection\\s+(?:is\\s+|was\\s+)?found|inspection\\s+found|is\\s+found|was\\s+found|found)\\s+(?:that\\s+)?(?:the\\s+)?(.+)/i);\n'
+        '                if (m && m[1]) {\n'
+        '                    const phrase = cleanPhrase(m[1]);\n'
+        '                    if (phrase && !/^(?:good|ok|normal)$/i.test(phrase)) {\n'
+        '                        let score = 60;\n'
+        '                        if (defectWordRe.test(phrase)) score += 30;\n'
+        '                        if (partHint && phrase.toLowerCase().includes(partHint.toLowerCase())) score += 20;\n'
+        '                        if (phrase.length <= 45) score += 10;\n'
+        '                        candidates.push({ phrase, score });\n'
+        '                    }\n'
+        '                } else if (defectWordRe.test(sent) && !/^check\\b/i.test(sent)) {\n'
+        '                    const phrase = cleanPhrase(sent);\n'
+        '                    if (phrase) {\n'
+        '                        let score = 45;\n'
+        '                        if (partHint && phrase.toLowerCase().includes(partHint.toLowerCase())) score += 25;\n'
+        '                        if (phrase.length <= 45) score += 10;\n'
+        '                        candidates.push({ phrase, score });\n'
+        '                    }\n'
+        '                }\n'
+        '            }\n'
+        '            if (candidates.length) {\n'
+        '                candidates.sort((a, b) => b.score - a.score);\n'
+        '                return candidates[0].phrase;\n'
+        '            }\n'
+        '        }\n'
+        '        if (partHint) return `${partHint} Damage`;\n'
+        '        return faultText ? faultText.split(/[.,;]/)[0].trim() : "";\n'
+        '    };\n'
+        '    const storedDealerClaimNo = String(selectedClaim.dealer_claim_no || selectedClaim.claim_no || selectedClaim.sdlg_no || "").trim();\n'
+        '    const currentReportClaimNo = reportClaimNoDraft !== null ? reportClaimNoDraft : storedDealerClaimNo;\n'
+        '    const isReportClaimNoDirty = reportClaimNoDraft !== null && reportClaimNoDraft.trim() !== storedDealerClaimNo;\n'
+        '    const autoReportDefect = extractSmartDefect(selectedClaim, selectedClaim.causing_part_desc);\n'
+        '    const currentReportDefect = reportDefectDraft !== null ? reportDefectDraft : autoReportDefect;\n'
+        '    const reportPfrCode = (() => {\n'
+        '        const m = String(selectedClaim.claim_id || "").match(/^(\\d+)-\\d{4}-SDLG-PFR$/i);\n'
+        '        return m ? `PFR${m[1]}` : String(selectedClaim.claim_id || "").trim();\n'
+        '    })();\n'
+        '    const reportWoCode = (() => {\n'
+        '        const raw = String(selectedClaim.dealer_wo_so || selectedClaim.wo_so || "").trim();\n'
+        '        if (!raw) return "WO-";\n'
+        '        return /^WO/i.test(raw) ? raw.toUpperCase() : `WO${raw}`;\n'
+        '    })();\n'
+        '    const reportClaimToken = (() => {\n'
+        '        const raw = String(currentReportClaimNo || "").trim();\n'
+        '        if (!raw) return "Claim-";\n'
+        '        return /^Claim/i.test(raw) ? raw : `Claim${raw}`;\n'
+        '    })();\n'
+        '    const reportModelText = String(selectedClaim.model || "").trim();\n'
+        '    const reportSerialLast6 = String(selectedClaim.serial_no || selectedClaim.canonical_serial_no || "").trim().replace(/\\s+/g, "").slice(-6);\n'
+        '    const reportMachineText = reportModelText && reportSerialLast6\n'
+        '        ? `SDLG ${reportModelText} SN.${reportSerialLast6}`\n'
+        '        : (reportModelText ? `SDLG ${reportModelText}` : "SDLG");\n'
+        '    const reportHmText = numberText(selectedClaim.hm_failure) || "";\n'
+        '    const reportTailBlock = [reportPfrCode || "PFR-", reportClaimToken, reportWoCode].filter(Boolean).join(" ");\n'
+        '    const smartReportName = [\n'
+        '        reportMachineText,\n'
+        '        reportHmText ? `${reportHmText} hr` : "HM-",\n'
+        '        String(currentReportDefect || "").trim() || "Defect-",\n'
+        '        reportTailBlock\n'
+        '    ].join(", ");\n'
+        '    const handleSaveReportClaimNo = async () => {\n'
+        '        if (reportClaimSaving || !isReportClaimNoDirty) return;\n'
+        '        const cleanVal = String(reportClaimNoDraft || "").trim().toUpperCase().replace(/^CLAIM\\s*/i, "");\n'
+        '        setReportClaimSaving(true);\n'
+        '        setReportClaimError("");\n'
+        '        try {\n'
+        '            const nowIso = new Date().toISOString();\n'
+        '            const payload = {\n'
+        '                dealer_claim_no: cleanVal || null,\n'
+        '                last_updated: nowIso,\n'
+        '                _expected_last_updated: selectedClaim.last_updated || null\n'
+        '            };\n'
+        '            if (typeof SDLG_USE_CASES !== "undefined" && SDLG_USE_CASES?.UpdateClaimRecord?.execute) {\n'
+        '                await SDLG_USE_CASES.UpdateClaimRecord.execute({\n'
+        '                    claimId: selectedClaim.claim_id,\n'
+        '                    claim: payload,\n'
+        '                    statusHistory: []\n'
+        '                });\n'
+        '            } else if (typeof sdlgSupabase !== "undefined" && sdlgSupabase?.rpc) {\n'
+        '                const { error } = await sdlgSupabase.rpc("update_sdlg_claim", {\n'
+        '                    p_claim_id: selectedClaim.claim_id,\n'
+        '                    p_claim: payload,\n'
+        '                    p_status_history: []\n'
+        '                });\n'
+        '                if (error) throw error;\n'
+        '            } else {\n'
+        '                throw new Error("Koneksi Supabase tidak tersedia.");\n'
+        '            }\n'
+        '            let savedRow = null;\n'
+        '            if (typeof sdlgSupabase !== "undefined" && sdlgSupabase?.from) {\n'
+        '                try {\n'
+        '                    const { data } = await sdlgSupabase.from("claims").select("*").eq("claim_id", selectedClaim.claim_id).maybeSingle();\n'
+        '                    if (data) savedRow = data;\n'
+        '                } catch (_) {}\n'
+        '            }\n'
+        '            if (typeof onClaimUpdated === "function") {\n'
+        '                onClaimUpdated(savedRow || { ...selectedClaim, dealer_claim_no: cleanVal || null, last_updated: nowIso });\n'
+        '            }\n'
+        '            setReportClaimNoDraft(null);\n'
+        '            const t = new Date();\n'
+        '            setReportClaimSavedAt(`${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}:${String(t.getSeconds()).padStart(2, "0")}`);\n'
+        '            if (typeof onNotify === "function") onNotify(`No. Claim SDLG (${cleanVal || "kosong"}) tersimpan ke Supabase.`);\n'
+        '        } catch (e) {\n'
+        '            const msg = (e?.code === "40001" || e?.code === "PT409" || e?.status === 409)\n'
+        '                ? "Klaim sudah berubah di tab/user lain. Muat ulang halaman sebelum menyimpan ulang."\n'
+        '                : e?.code === "23505"\n'
+        '                    ? "No. Claim SDLG tersebut sudah dipakai oleh klaim aktif lain."\n'
+        '                    : ("Gagal menyimpan No. Claim SDLG: " + (e?.message || "Server error"));\n'
+        '            setReportClaimError(msg);\n'
+        '            if (typeof onNotify === "function") onNotify(msg);\n'
+        '        } finally {\n'
+        '            setReportClaimSaving(false);\n'
+        '        }\n'
+        '    };\n'
         '    const rawStoredCurrency = String(selectedClaim.currency || "").trim().toUpperCase();\n'
         '    const fallbackCurrency = (typeof effectiveClaimCurrency === "function" ? effectiveClaimCurrency(selectedClaim) : "CNY") || "CNY";\n'
         '    const storedClaimCurrency = ["USD", "CNY", "IDR"].includes(rawStoredCurrency)\n'
@@ -597,9 +755,57 @@ replacements = [
         '        { key: "totalAmount", label: "Total Amount Claimed", value: fmt2(liveTotalAmount) }\n'
         '    ];',
     ),
-    # 5) Render interactive Replacement Record Details + Primary Cause Classification + Add/Edit/Delete + Autocomplete + Currency Switcher + Other Cost Details + footer
+    # 5) Render interactive Report Naming Card (top) + html + Replacement Record Details + Other Cost Details + footer
     (
         '        React.createElement("div", { dangerouslySetInnerHTML: { __html: html } }));',
+        '        React.createElement("div", { className: "sdlg-report-card" },\n'
+        '            React.createElement("div", { className: "sdlg-parts-edit-header", style: { marginBottom: 8 } },\n'
+        '                React.createElement("div", null,\n'
+        '                    React.createElement("div", { className: "eyebrow" }, "Report Naming"),\n'
+        '                    React.createElement("div", { style: { fontSize: 16, fontWeight: 800, color: "#0f172a", display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" } },\n'
+        '                        "Nama Report",\n'
+        '                        isReportClaimNoDirty\n'
+        '                            ? React.createElement("span", { className: "sdlg-parts-status-pill is-dirty" }, "No. Claim belum disimpan")\n'
+        '                            : (reportClaimSavedAt ? React.createElement("span", { className: "sdlg-parts-status-pill is-saved" }, `Tersimpan ${reportClaimSavedAt}`) : null))),\n'
+        '                React.createElement("button", {\n'
+        '                    id: "sdlg-copy-report-name",\n'
+        '                    type: "button",\n'
+        '                    className: "primary-btn",\n'
+        '                    onClick: () => copyInlineText("report-name", smartReportName)\n'
+        '                }, copiedKey === "report-name" ? "Copied" : "Copy Nama Report")),\n'
+        '            React.createElement("div", { className: "sdlg-report-preview" }, smartReportName),\n'
+        '            reportClaimError && React.createElement("div", { role: "alert", style: { marginTop: 8, padding: "8px 11px", borderRadius: 8, background: "#fef2f2", border: "1px solid #fecaca", color: "#991b1b", fontSize: 11.5, fontWeight: 700 } }, reportClaimError),\n'
+        '            React.createElement("div", { className: "sdlg-report-controls" },\n'
+        '                React.createElement("div", null,\n'
+        '                    React.createElement("label", { htmlFor: "sdlg_report_claim_no", className: "sdlg-report-field-label" }, "No. Claim SDLG (FW...)"),\n'
+        '                    React.createElement("div", { className: "sdlg-report-inline-row" },\n'
+        '                        React.createElement("input", {\n'
+        '                            id: "sdlg_report_claim_no",\n'
+        '                            type: "text",\n'
+        '                            placeholder: "Contoh: FW2612180003",\n'
+        '                            className: "sdlg-part-cell-input is-mono" + (isReportClaimNoDirty ? " is-dirty" : ""),\n'
+        '                            value: currentReportClaimNo,\n'
+        '                            disabled: reportClaimSaving,\n'
+        '                            onChange: e => { setReportClaimError(""); setReportClaimNoDraft(e.target.value); },\n'
+        '                            onKeyDown: e => { if (e.key === "Enter" && isReportClaimNoDirty && !reportClaimSaving) { e.preventDefault(); handleSaveReportClaimNo(); } }\n'
+        '                        }),\n'
+        '                        React.createElement("button", {\n'
+        '                            type: "button",\n'
+        '                            className: "sdlg-parts-save-btn",\n'
+        '                            disabled: !isReportClaimNoDirty || reportClaimSaving,\n'
+        '                            onClick: handleSaveReportClaimNo\n'
+        '                        }, reportClaimSaving ? "Menyimpan..." : "Simpan ke DB"))),\n'
+        '                React.createElement("div", null,\n'
+        '                    React.createElement("label", { htmlFor: "sdlg_report_defect", className: "sdlg-report-field-label" }, "Ringkasan Kerusakan (Otomatis dari Analisa)"),\n'
+        '                    React.createElement("input", {\n'
+        '                        id: "sdlg_report_defect",\n'
+        '                        type: "text",\n'
+        '                        placeholder: "Contoh: Injector Damage",\n'
+        '                        className: "sdlg-part-cell-input",\n'
+        '                        value: currentReportDefect,\n'
+        '                        onChange: e => setReportDefectDraft(e.target.value)\n'
+        '                    }))),\n'
+        '            React.createElement("div", { style: { fontSize: 11.5, color: "#64748b" } }, "Format: SDLG MODEL SN.xxxxxx, HM hr, Analisa Kerusakan, PFRxxxx ClaimFWxxxxxxxxxx WOxxxxxxxx")),\n'
         '        React.createElement("div", { dangerouslySetInnerHTML: { __html: html } }),\n'
         '        React.createElement("div", { style: { background: "#fff", border: "1px solid #e2e8f0", borderRadius: 14, padding: 16, marginBottom: 14 } },\n'
         '            React.createElement("div", { className: "sdlg-parts-edit-header" },\n'
@@ -795,4 +1001,4 @@ for old, new in replacements:
     applied += 1
 
 target.write_text(app, encoding="utf-8")
-print(f"Part price editor applied to {target}: {applied} update(s)")
+print(f"Part price editor applied to {target}: {applied} update(s), static_report_removed={removed_static_report}")
