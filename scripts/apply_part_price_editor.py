@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Injects full inline Sparepart Editor (Add/Edit/Delete + Primary Cause Classification
-+ Autocomplete + Price & Currency) AND interactive Report Naming Card (Smart Cause
-Analysis Extraction + SDLG Claim No. FW... editor synced to Supabase dealer_claim_no)
-on SDLG Input, connected directly to Supabase via update_sdlg_claim.
++ Autocomplete + Price & Currency), interactive Report Naming Card (Smart Cause
+Analysis Extraction + SDLG Claim No. FW... editor synced to Supabase dealer_claim_no),
+and Claim Detail layout deduplication & Status History ordering.
 """
 from pathlib import Path
 import re
@@ -91,6 +91,15 @@ replacements = [
         ".sdlg-report-field-label{display:block;font-size:11px;font-weight:700;color:#475569;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.03em}"
         ".sdlg-report-inline-row{display:flex;gap:8px;align-items:center}"
         ".sdlg-report-preview{font-family:var(--sdlg-font-mono,ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace);font-size:13px;font-weight:600;line-height:1.55;color:#0f172a;word-break:break-word;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:11px 14px}"
+        ".sdlg-cd-flex{display:flex!important;flex-direction:column!important}"
+        '.sdlg-cd-flex>[data-sdlg-cd="topbar"]{order:1!important}'
+        '.sdlg-cd-flex>[data-sdlg-cd="hero"]{order:2!important}'
+        '.sdlg-cd-flex>[data-sdlg-cd="status"]{order:3!important}'
+        '.sdlg-cd-flex>[data-sdlg-cd="status-history"]{order:4!important}'
+        '.sdlg-cd-flex>[data-sdlg-cd="rest"]{order:5!important}'
+        '[data-sdlg-cd="lifecycle-dup"]{display:none!important}'
+        ".sdlg-hist-flex{display:flex!important;flex-direction:column!important}"
+        '[data-sdlg-hist-dup="1"]{display:none!important}'
         "</style>\n</head>",
     ),
     # 1) Pass onClaimUpdated from App() into SDLGPortalInputPage
@@ -991,6 +1000,86 @@ replacements = [
         '        React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" } },\n'
         '            React.createElement("div", { style: { fontSize: 12.5, color: "#475569" } }, "Skema extended berlaku untuk unit dengan Bill of Lading Date tahun 2026 (pengiriman China -> Indonesia). Arrival Date adalah tanggal tiba unit ke yard dealer ITR."),\n'
         '            React.createElement("a", { href: "https://crm.sdlg.com/main.aspx?appid=2097e5d7-73ca-4f97-aae3-94c5e34bea39&forceUCI=1&pagetype=entityrecord&etn=new_srv_workorder", target: "_blank", rel: "noreferrer", className: "primary-btn", style: { textDecoration: "none" } }, "Buka Dealer Portal")));',
+    ),
+    # 6) Inject lightweight React-safe Claim Detail dedupe & Status History ordering before </body>
+    (
+        "</body>",
+        '<script id="sdlg-claim-detail-dedupe-js">(function(){'
+        '"use strict";'
+        'if(window.__SDLG_CLAIM_DETAIL_DEDUPE__)return;'
+        'window.__SDLG_CLAIM_DETAIL_DEDUPE__=true;'
+        'var RANK={"Draft":1,"Ready to Claim":2,"Submitted to Warranty Admin":3,"Submitted to SDLG":4,"Claimed to SDLG":5,"SDLG Audit":6,"Approved":7,"Rejected":7,"On Hold":7,"Billing":8,"Paid":9,"Completed":10};'
+        'var REDUNDANT={"Ready to Claim":1,"Submitted to Warranty Admin":1,"Submitted to SDLG":1,"Claimed to SDLG":1};'
+        'var STATUS_KEYS=Object.keys(RANK).sort(function(a,b){return b.length-a.length;});'
+        'function detectStatus(txt){for(var i=0;i<STATUS_KEYS.length;i++){if(txt.indexOf(STATUS_KEYS[i])!==-1)return STATUS_KEYS[i];}return "";}'
+        'function run(){'
+        'try{'
+        'var pages=document.querySelectorAll(".page");'
+        'for(var pi=0;pi<pages.length;pi++){'
+        'var root=pages[pi];'
+        'var full=root.textContent||"";'
+        'if(full.indexOf("Claim Status")===-1||full.indexOf("Total Claimed")===-1)continue;'
+        'var children=Array.prototype.slice.call(root.children);'
+        'var hasStatus=false,hasHero=false;'
+        'for(var i=0;i<children.length;i++){'
+        'var el=children[i],t=el.textContent||"";'
+        'if(t.indexOf("Kembali")!==-1&&t.length<400){el.setAttribute("data-sdlg-cd","topbar");}'
+        'else if(t.indexOf("Total Claimed")!==-1&&(t.indexOf("SN:")!==-1||t.indexOf("Salin SN")!==-1)){el.setAttribute("data-sdlg-cd","hero");hasHero=true;}'
+        'else if(t.indexOf("Claim Status")!==-1&&(t.indexOf("CHANGE STATUS")!==-1||t.indexOf("Update Status")!==-1||t.indexOf("Pindahkan claim")!==-1)){el.setAttribute("data-sdlg-cd","status");hasStatus=true;}'
+        'else if(t.indexOf("STATUS HISTORY")!==-1&&t.indexOf("Status terakhir:")!==-1){el.setAttribute("data-sdlg-cd","status-history");}'
+        'else if(t.indexOf("Claim Lifecycle")!==-1&&t.indexOf("Status utama claim")!==-1){el.setAttribute("data-sdlg-cd","lifecycle-dup");}'
+        'else{el.setAttribute("data-sdlg-cd","rest");}'
+        '}'
+        'if(hasStatus&&hasHero){root.classList.add("sdlg-cd-flex");}'
+        'var histBlocks=root.querySelectorAll("div");'
+        'for(var hi=0;hi<histBlocks.length;hi++){'
+        'var hb=histBlocks[hi];'
+        'if(hb.children.length<2||hb.children.length>40)continue;'
+        'var kids=Array.prototype.slice.call(hb.children);'
+        'var dateRows=0;'
+        'for(var ki=0;ki<kids.length;ki++){'
+        'var kt=(kids[ki].textContent||"").trim();'
+        'if(/^(\\d{4}-\\d{2}-\\d{2}|—)/.test(kt)&&detectStatus(kt))dateRows++;'
+        '}'
+        'if(dateRows<2||dateRows<kids.length-1)continue;'
+        'var auditDates={};'
+        'var parsed=[];'
+        'for(var ki=0;ki<kids.length;ki++){'
+        'var kt=(kids[ki].textContent||"").trim();'
+        'var dm=kt.match(/^(\\d{4}-\\d{2}-\\d{2})/);'
+        'var dt=dm?dm[1]:"0000-00-00";'
+        'var st=detectStatus(kt);'
+        'var isCur=kt.indexOf("CURRENT")!==-1;'
+        'if(st==="SDLG Audit"&&dt!=="0000-00-00")auditDates[dt]=true;'
+        'parsed.push({el:kids[ki],dt:dt,st:st,isCur:isCur,kt:kt,orig:ki});'
+        '}'
+        'parsed.sort(function(a,b){'
+        'if(a.isCur!==b.isCur)return a.isCur?-1:1;'
+        'if(a.dt!==b.dt)return b.dt.localeCompare(a.dt);'
+        'var ra=RANK[a.st]||0,rb=RANK[b.st]||0;'
+        'if(ra!==rb)return rb-ra;'
+        'return a.orig-b.orig;'
+        '});'
+        'hb.classList.add("sdlg-hist-flex");'
+        'for(var si=0;si<parsed.length;si++){'
+        'var item=parsed[si];'
+        'item.el.style.order=String(si+1);'
+        'var isRedundantAuto=!item.isCur&&REDUNDANT[item.st]&&auditDates[item.dt]&&item.kt.indexOf("Otomatis:")!==-1;'
+        'if(isRedundantAuto){item.el.setAttribute("data-sdlg-hist-dup","1");}'
+        'else{item.el.removeAttribute("data-sdlg-hist-dup");}'
+        '}'
+        '}'
+        '}'
+        '}catch(_){}'
+        '}'
+        'var rafId=0;'
+        'function schedule(){if(rafId)return;rafId=requestAnimationFrame(function(){rafId=0;run();});}'
+        'if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",schedule);}'
+        'else{schedule();}'
+        'if(typeof MutationObserver!=="undefined"){'
+        'new MutationObserver(schedule).observe(document.documentElement,{childList:true,subtree:true});'
+        '}'
+        '})();</script>\n</body>',
     ),
 ]
 
