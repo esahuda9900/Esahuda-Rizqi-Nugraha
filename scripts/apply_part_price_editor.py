@@ -2,7 +2,8 @@
 """Injects full inline Sparepart Editor (Add/Edit/Delete + Primary Cause Classification
 + Autocomplete + Price & Currency), interactive Report Naming Card (Smart Cause
 Analysis Extraction + SDLG Claim No. FW... editor synced to Supabase dealer_claim_no),
-and Claim Detail layout deduplication & Status History ordering.
+Claim Detail layout deduplication & Status History ordering, and Policy Decision
+[object Object] live hydrator.
 """
 from pathlib import Path
 import re
@@ -1001,7 +1002,7 @@ replacements = [
         '            React.createElement("div", { style: { fontSize: 12.5, color: "#475569" } }, "Skema extended berlaku untuk unit dengan Bill of Lading Date tahun 2026 (pengiriman China -> Indonesia). Arrival Date adalah tanggal tiba unit ke yard dealer ITR."),\n'
         '            React.createElement("a", { href: "https://crm.sdlg.com/main.aspx?appid=2097e5d7-73ca-4f97-aae3-94c5e34bea39&forceUCI=1&pagetype=entityrecord&etn=new_srv_workorder", target: "_blank", rel: "noreferrer", className: "primary-btn", style: { textDecoration: "none" } }, "Buka Dealer Portal")));',
     ),
-    # 6) Inject lightweight React-safe Claim Detail dedupe & Status History ordering before </body>
+    # 6) Inject lightweight React-safe Claim Detail dedupe, Status History ordering & Policy Decision [object Object] hydrator before </body>
     (
         "</body>",
         '<script id="sdlg-claim-detail-dedupe-js">(function(){'
@@ -1018,7 +1019,9 @@ replacements = [
         'for(var pi=0;pi<pages.length;pi++){'
         'var root=pages[pi];'
         'var full=root.textContent||"";'
-        'if(full.indexOf("Claim Status")===-1||full.indexOf("Total Claimed")===-1)continue;'
+        'var isDetail=(full.indexOf("Claim Status")!==-1&&full.indexOf("Total Claimed")!==-1);'
+        'if(!isDetail&&full.indexOf("[object Object]")===-1)continue;'
+        'if(isDetail){'
         'var children=Array.prototype.slice.call(root.children);'
         'var hasStatus=false,hasHero=false;'
         'for(var i=0;i<children.length;i++){'
@@ -1067,6 +1070,42 @@ replacements = [
         'var isRedundantAuto=!item.isCur&&REDUNDANT[item.st]&&auditDates[item.dt]&&item.kt.indexOf("Otomatis:")!==-1;'
         'if(isRedundantAuto){item.el.setAttribute("data-sdlg-hist-dup","1");}'
         'else{item.el.removeAttribute("data-sdlg-hist-dup");}'
+        '}'
+        '}'
+        '}'
+        'var cidMatch=full.match(/\\b\\d{4}-\\d{4}-SDLG-PFR\\b/i);'
+        'var cid=cidMatch?cidMatch[0]:"";'
+        'var allNodes=root.querySelectorAll("div,span,p,strong,b");'
+        'for(var ni=0;ni<allNodes.length;ni++){'
+        'var nd=allNodes[ni];'
+        'if(nd.children.length===0&&String(nd.textContent||"").trim()==="[object Object]"){'
+        'nd.setAttribute("data-sdlg-policy-fixed","pending");'
+        'nd.textContent="Memuat status policy...";'
+        'if(cid&&typeof sdlgSupabase!=="undefined"&&sdlgSupabase&&typeof sdlgSupabase.rpc==="function"){'
+        '(function(targetEl,claimId){'
+        'window.__SDLG_POLICY_CACHE__=window.__SDLG_POLICY_CACHE__||{};'
+        'var applyRes=function(d){'
+        'if(!targetEl||!targetEl.isConnected||!d)return;'
+        'var st=String(d.component_status||d.overall_status||"").toUpperCase();'
+        'var isIn=(st==="IN_WARRANTY"||st==="ELIGIBLE");'
+        'var isOut=(st==="OUT_OF_WARRANTY"||st==="NOT_ELIGIBLE");'
+        'var label=isIn?"IN WARRANTY":(isOut?"OUT OF WARRANTY":"REVIEW REQUIRED");'
+        'var partsTxt=[];'
+        'if(d.warranty_months)partsTxt.push(d.warranty_months+" bln");'
+        'if(d.warranty_hours)partsTxt.push(Number(d.warranty_hours).toLocaleString("id-ID")+" HM");'
+        'var summary=partsTxt.length?(label+" · "+partsTxt.join(" / ")):label;'
+        'if(d.effective_expiry_date)summary+=" (Exp "+d.effective_expiry_date+")";'
+        'targetEl.textContent=summary;'
+        'targetEl.style.color=isIn?"#15803d":(isOut?"#b91c1c":"#b45309");'
+        'targetEl.setAttribute("data-sdlg-policy-fixed","done");'
+        '};'
+        'if(window.__SDLG_POLICY_CACHE__[claimId]){applyRes(window.__SDLG_POLICY_CACHE__[claimId]);return;}'
+        'sdlgSupabase.rpc("sdlg_warranty_resolve_claim",{p_claim_id:claimId}).then(function(res){'
+        'if(res&&res.data){window.__SDLG_POLICY_CACHE__[claimId]=res.data;applyRes(res.data);}'
+        'else if(targetEl.isConnected){targetEl.textContent="SDLG Service Policy 2026";}'
+        '}).catch(function(){if(targetEl.isConnected)targetEl.textContent="SDLG Service Policy 2026";});'
+        '})(nd,cid);'
+        '}else{nd.textContent="SDLG Service Policy 2026";}'
         '}'
         '}'
         '}'
