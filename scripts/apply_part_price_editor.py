@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Injects full inline Sparepart Editor (Add/Edit/Delete + Autocomplete + Price & Currency)
-on SDLG Input (Replacement Record Details), connected directly to Supabase via
-update_sdlg_claim with live recalculation, parts_master + historical DB autocomplete,
-CNY/USD/IDR currency switcher, and instant React state sync.
+"""Injects full inline Sparepart Editor (Add/Edit/Delete + Primary Cause Classification
++ Autocomplete + Price & Currency) on SDLG Input (Replacement Record Details),
+connected directly to Supabase via update_sdlg_claim with live recalculation,
+parts_master + historical DB autocomplete, causing_part_no sync, CNY/USD/IDR
+currency switcher, and instant React state sync.
 """
 from pathlib import Path
 import sys
@@ -33,13 +34,23 @@ replacements = [
         ".sdlg-parts-status-pill{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:10.5px;font-weight:700}"
         ".sdlg-parts-status-pill.is-dirty{background:#fffbeb;border:1px solid #fcd34d;color:#b45309}"
         ".sdlg-parts-status-pill.is-saved{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534}"
-        ".sdlg-part-cell-input{width:100%;min-width:130px;box-sizing:border-box;padding:6px 9px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:#0f172a;font-size:12.5px;font-weight:500;outline:none;transition:border-color 140ms ease,box-shadow 140ms ease,background-color 140ms ease}"
+        ".sdlg-causing-summary-pill{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:4px 10px;border-radius:8px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:11.5px;font-weight:600}"
+        ".sdlg-causing-summary-pill.is-empty{background:#f8fafc;border-color:#e2e8f0;color:#64748b}"
+        ".sdlg-causing-summary-code{font-family:var(--sdlg-font-mono,ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace);font-weight:700;color:#78350f}"
+        ".sdlg-cause-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;transition:all 130ms ease}"
+        ".sdlg-cause-btn.is-primary{background:#fffbeb;border:1.5px solid #f59e0b;color:#b45309;box-shadow:0 1px 2px rgba(245,158,11,0.16)}"
+        ".sdlg-cause-btn.is-secondary{background:#f8fafc;border:1px solid #cbd5e1;color:#475569}"
+        ".sdlg-cause-btn.is-secondary:hover:not(:disabled){background:#fffbeb;border-color:#f59e0b;color:#b45309}"
+        ".sdlg-cause-btn:disabled{opacity:0.55;cursor:not-allowed}"
+        ".sdlg-part-row-primary{background:#fffdf4}"
+        ".sdlg-part-row-primary td:first-child{box-shadow:inset 3px 0 0 #f59e0b}"
+        ".sdlg-part-cell-input{width:100%;min-width:125px;box-sizing:border-box;padding:6px 9px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:#0f172a;font-size:12.5px;font-weight:500;outline:none;transition:border-color 140ms ease,box-shadow 140ms ease,background-color 140ms ease}"
         ".sdlg-part-cell-input:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,0.16)}"
-        ".sdlg-part-cell-input.is-mono{font-family:var(--sdlg-font-mono,ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace);font-weight:600;min-width:162px}"
-        ".sdlg-part-cell-input.is-desc{min-width:140px}"
-        ".sdlg-part-cell-input.is-qty{width:70px;min-width:70px;text-align:right;font-family:var(--sdlg-font-mono,ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace);font-weight:700}"
+        ".sdlg-part-cell-input.is-mono{font-family:var(--sdlg-font-mono,ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace);font-weight:600;min-width:158px}"
+        ".sdlg-part-cell-input.is-desc{min-width:136px}"
+        ".sdlg-part-cell-input.is-qty{width:68px;min-width:68px;text-align:right;font-family:var(--sdlg-font-mono,ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace);font-weight:700}"
         ".sdlg-part-cell-input.is-dirty{border-color:#d97706;background:#fefce8}"
-        ".sdlg-part-price-input{width:118px;box-sizing:border-box;padding:6px 9px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:#0f172a;font-family:var(--sdlg-font-mono,ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace);font-size:12px;font-weight:700;text-align:right;outline:none;transition:border-color 140ms ease,box-shadow 140ms ease,background-color 140ms ease}"
+        ".sdlg-part-price-input{width:116px;box-sizing:border-box;padding:6px 9px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:#0f172a;font-family:var(--sdlg-font-mono,ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace);font-size:12px;font-weight:700;text-align:right;outline:none;transition:border-color 140ms ease,box-shadow 140ms ease,background-color 140ms ease}"
         ".sdlg-part-price-input:focus{border-color:#d97706;box-shadow:0 0 0 3px rgba(245,158,11,0.22)}"
         ".sdlg-part-price-input.is-zero{border-color:#fbbf24;background:#fffbeb}"
         ".sdlg-part-price-input.is-dirty{border-color:#d97706;background:#fefce8}"
@@ -72,7 +83,7 @@ replacements = [
         '        tab === "sdlginput" && isAdmin && (React.createElement(SDLGPortalInputPage, { claims, selectedClaimId: sdlgInputClaimId, onSelectClaim: selectSdlgInputClaim, onBack: () => setTab("list"), onNotify: showToast, claimsLoading: loading })),',
         '        tab === "sdlginput" && isAdmin && (React.createElement(SDLGPortalInputPage, { claims, selectedClaimId: sdlgInputClaimId, onSelectClaim: selectSdlgInputClaim, onBack: () => setTab("list"), onNotify: showToast, claimsLoading: loading, onClaimUpdated: (updatedRow) => { if (!updatedRow || !updatedRow.claim_id) return; const norm = (typeof SDLG_DATA_MODEL !== "undefined" && typeof SDLG_DATA_MODEL.normalizeClaim === "function") ? (SDLG_DATA_MODEL.normalizeClaim(updatedRow) || updatedRow) : updatedRow; setClaims(prev => prev.map(c => String(c.claim_id) === String(norm.claim_id) ? norm : c)); } })),',
     ),
-    # 2) Accept onClaimUpdated prop + add inline part rows, autocomplete, price & currency state inside SDLGPortalInputPage
+    # 2) Accept onClaimUpdated prop + add inline part rows, autocomplete, primary cause, price & currency state inside SDLGPortalInputPage
     (
         'function SDLGPortalInputPage({ claims, selectedClaimId, onSelectClaim, onBack, onNotify, claimsLoading }) {',
         'function SDLGPortalInputPage({ claims, selectedClaimId, onSelectClaim, onBack, onNotify, claimsLoading, onClaimUpdated }) {\n'
@@ -101,7 +112,7 @@ replacements = [
         '    useEffect(() => {\n'
         '        let cancelled = false;\n'
         '        if (typeof sdlgSupabase === "undefined" || !sdlgSupabase?.from) return;\n'
-        '        sdlgSupabase.from("parts_master").select("part_no, part_name").eq("is_active", true).order("part_no", { ascending: true }).limit(2000)\n'
+        '        sdlgSupabase.from("parts_master").select("id, part_no, part_name").eq("is_active", true).order("part_no", { ascending: true }).limit(2000)\n'
         '            .then(({ data, error }) => {\n'
         '                if (!cancelled && !error && Array.isArray(data)) setPartsMasterCatalog(data);\n'
         '            })\n'
@@ -141,6 +152,9 @@ replacements = [
         '        : (["USD", "CNY", "IDR"].includes(fallbackCurrency) ? fallbackCurrency : "CNY");\n'
         '    const claimCurrency = currencyDraft || storedClaimCurrency;\n'
         '    const isCurrencyDirty = Boolean(currencyDraft && currencyDraft !== storedClaimCurrency);\n'
+        '    const storedCausingPartNo = String(selectedClaim.causing_part_no || "").trim();\n'
+        '    const storedCausingPartNoUpper = storedCausingPartNo.toUpperCase();\n'
+        '    const storedCausingPartDesc = String(selectedClaim.causing_part_desc || "").trim();\n'
         '    const parsePriceValue = (raw) => {\n'
         '        const s = String(raw ?? "").trim();\n'
         '        if (!s) return 0;\n'
@@ -174,6 +188,21 @@ replacements = [
         '        setCopiedKey(key);\n'
         '        setTimeout(() => { setCopiedKey(prev => prev === key ? "" : prev); }, 1200);\n'
         '    };\n'
+        '    const resolveInitialPrimaryIdx = (list) => {\n'
+        '        if (!Array.isArray(list) || !list.length) return -1;\n'
+        '        const explicitIdx = list.findIndex(p => p && (p.isPrimaryCause === true || p.is_primary_cause === true));\n'
+        '        if (explicitIdx >= 0) return explicitIdx;\n'
+        '        if (storedCausingPartNoUpper) {\n'
+        '            const matchIdx = list.findIndex(p => {\n'
+        '                const f = String(p?.failure_part_no || p?.failurePartNo || "").trim().toUpperCase();\n'
+        '                const r = String(p?.replacement_part_no || p?.replacementPartNo || "").trim().toUpperCase();\n'
+        '                return f === storedCausingPartNoUpper || r === storedCausingPartNoUpper;\n'
+        '            });\n'
+        '            if (matchIdx >= 0) return matchIdx;\n'
+        '        }\n'
+        '        return -1;\n'
+        '    };\n'
+        '    const initialPrimaryIdx = resolveInitialPrimaryIdx(parts);\n'
         '    const buildInitialRows = () => parts.map((p, i) => {\n'
         '        const failure = String(p.failure_part_no || p.failurePartNo || "");\n'
         '        const replace = String(p.replacement_part_no || p.replacementPartNo || "");\n'
@@ -184,6 +213,7 @@ replacements = [
         '            uid: "orig-" + i,\n'
         '            origIdx: i,\n'
         '            isNew: false,\n'
+        '            isPrimary: i === initialPrimaryIdx,\n'
         '            raw: p,\n'
         '            failure,\n'
         '            replace,\n'
@@ -203,26 +233,33 @@ replacements = [
         '    };\n'
         '    const handleAddPartRow = () => {\n'
         '        const uid = "new-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);\n'
-        '        ensureDraftRows(rows => [\n'
-        '            ...rows,\n'
-        '            {\n'
-        '                uid,\n'
-        '                origIdx: -1,\n'
-        '                isNew: true,\n'
-        '                raw: {},\n'
-        '                failure: "",\n'
-        '                replace: "",\n'
-        '                desc: "",\n'
-        '                qtyStr: "1",\n'
-        '                priceStr: "0",\n'
-        '                mirrorReplace: true\n'
-        '            }\n'
-        '        ]);\n'
+        '        ensureDraftRows(rows => {\n'
+        '            const shouldAutoPrimary = rows.length === 0 && !storedCausingPartNoUpper;\n'
+        '            return [\n'
+        '                ...rows,\n'
+        '                {\n'
+        '                    uid,\n'
+        '                    origIdx: -1,\n'
+        '                    isNew: true,\n'
+        '                    isPrimary: shouldAutoPrimary,\n'
+        '                    raw: {},\n'
+        '                    failure: "",\n'
+        '                    replace: "",\n'
+        '                    desc: "",\n'
+        '                    qtyStr: "1",\n'
+        '                    priceStr: "0",\n'
+        '                    mirrorReplace: true\n'
+        '                }\n'
+        '            ];\n'
+        '        });\n'
         '        setPendingFocusUid(uid);\n'
         '    };\n'
         '    const handleRemovePartRow = (uid) => {\n'
         '        setSuggestState(null);\n'
         '        ensureDraftRows(rows => rows.filter(r => r.uid !== uid));\n'
+        '    };\n'
+        '    const handleSetPrimaryRow = (uid) => {\n'
+        '        ensureDraftRows(rows => rows.map(r => ({ ...r, isPrimary: r.uid === uid })));\n'
         '    };\n'
         '    const handleUpdatePartField = (uid, field, value) => {\n'
         '        ensureDraftRows(rows => rows.map(r => {\n'
@@ -240,7 +277,7 @@ replacements = [
         '    };\n'
         '    const partCatalog = (() => {\n'
         '        const map = new Map();\n'
-        '        const addEntry = (partNo, desc, refPrice, refCurrency, claimId, fromMaster) => {\n'
+        '        const addEntry = (partNo, desc, refPrice, refCurrency, claimId, fromMaster, masterId) => {\n'
         '            const cleanNo = String(partNo || "").trim();\n'
         '            if (!cleanNo) return;\n'
         '            const key = cleanNo.toUpperCase();\n'
@@ -256,10 +293,12 @@ replacements = [
         '                    refPrice: refPrice > 0 ? roundMoney(refPrice) : null,\n'
         '                    refCurrency: refPrice > 0 ? refCurrency : null,\n'
         '                    refClaimId: refPrice > 0 ? claimId : null,\n'
-        '                    fromMaster: Boolean(fromMaster)\n'
+        '                    fromMaster: Boolean(fromMaster),\n'
+        '                    masterId: masterId || null\n'
         '                });\n'
         '                return;\n'
         '            }\n'
+        '            if (masterId && !existing.masterId) existing.masterId = masterId;\n'
         '            if (!existing.desc && cleanDesc) {\n'
         '                existing.desc = cleanDesc;\n'
         '                existing.descLower = cleanDesc.toLowerCase();\n'
@@ -280,7 +319,7 @@ replacements = [
         '        if (Array.isArray(partsMasterCatalog)) {\n'
         '            for (let i = 0; i < partsMasterCatalog.length; i++) {\n'
         '                const pm = partsMasterCatalog[i];\n'
-        '                addEntry(pm?.part_no, pm?.part_name, 0, null, null, true);\n'
+        '                addEntry(pm?.part_no, pm?.part_name, 0, null, null, true, pm?.id || null);\n'
         '            }\n'
         '        }\n'
         '        if (Array.isArray(claims)) {\n'
@@ -296,10 +335,10 @@ replacements = [
         '                    const d = cp?.description || "";\n'
         '                    const p1 = cp?.failurePartNo || cp?.failure_part_no || "";\n'
         '                    const p2 = cp?.replacementPartNo || cp?.replacement_part_no || "";\n'
-        '                    if (p1) addEntry(p1, d, up, cur, c.claim_id, false);\n'
-        '                    if (p2 && String(p2).trim().toUpperCase() !== String(p1).trim().toUpperCase()) addEntry(p2, d, up, cur, c.claim_id, false);\n'
+        '                    if (p1) addEntry(p1, d, up, cur, c.claim_id, false, null);\n'
+        '                    if (p2 && String(p2).trim().toUpperCase() !== String(p1).trim().toUpperCase()) addEntry(p2, d, up, cur, c.claim_id, false, null);\n'
         '                }\n'
-        '                if (c.causing_part_no) addEntry(c.causing_part_no, c.causing_part_desc || "", 0, cur, c.claim_id, false);\n'
+        '                if (c.causing_part_no) addEntry(c.causing_part_no, c.causing_part_desc || "", 0, cur, c.claim_id, false, null);\n'
         '            }\n'
         '        }\n'
         '        return Array.from(map.values());\n'
@@ -389,6 +428,7 @@ replacements = [
         '        const origDesc = orig ? String(orig.description || "") : "";\n'
         '        const origQty = orig ? (numOrNull(orig.quantity ?? orig.qty) ?? 0) : 1;\n'
         '        const origPrice = orig ? (numOrNull(orig.unit_price ?? orig.unitPrice) ?? 0) : 0;\n'
+        '        const origPrimary = r.origIdx >= 0 && r.origIdx === initialPrimaryIdx;\n'
         '        const parsedQty = parseQtyValue(r.qtyStr);\n'
         '        const effectiveQty = parsedQty != null && parsedQty >= 0 ? parsedQty : 0;\n'
         '        const parsedPrice = parsePriceValue(r.priceStr);\n'
@@ -399,13 +439,18 @@ replacements = [
         '        const isDescDirty = r.isNew || r.desc.trim() !== origDesc.trim();\n'
         '        const isQtyDirty = r.isNew || parsedQty == null || Math.abs(effectiveQty - origQty) > 0.0001;\n'
         '        const isPriceDirty = r.isNew || parsedPrice == null || Math.abs(effectiveUnitPrice - roundMoney(origPrice)) > 0.001;\n'
-        '        const isDirty = isFailureDirty || isReplaceDirty || isDescDirty || isQtyDirty || isPriceDirty;\n'
+        '        const isPrimaryDirty = Boolean(r.isPrimary) !== origPrimary;\n'
+        '        const isDirty = isFailureDirty || isReplaceDirty || isDescDirty || isQtyDirty || isPriceDirty || isPrimaryDirty;\n'
         '        const refHit = effectiveUnitPrice === 0 ? findRefPartPrice(r.replace || r.failure) : null;\n'
         '        const copyLine = `${i + 1}\\t${r.failure}\\t${r.replace}\\t${r.desc}\\t${r.qtyStr}\\t${fmt2(effectiveUnitPrice)}\\t${fmt2(effectiveAmount)}`;\n'
-        '        return { ...r, idx: i, parsedQty, effectiveQty, parsedPrice, effectiveUnitPrice, effectiveAmount, isFailureDirty, isReplaceDirty, isDescDirty, isQtyDirty, isPriceDirty, isDirty, refHit, copyLine };\n'
+        '        return { ...r, idx: i, parsedQty, effectiveQty, parsedPrice, effectiveUnitPrice, effectiveAmount, isFailureDirty, isReplaceDirty, isDescDirty, isQtyDirty, isPriceDirty, isPrimaryDirty, isDirty, refHit, copyLine };\n'
         '    });\n'
+        '    const primaryPartRow = editablePartRows.find(r => r.isPrimary) || null;\n'
+        '    const effectiveCausingPartNo = primaryPartRow ? (primaryPartRow.failure.trim() || primaryPartRow.replace.trim()) : storedCausingPartNo;\n'
+        '    const effectiveCausingPartDesc = primaryPartRow ? (primaryPartRow.desc.trim() || storedCausingPartDesc) : storedCausingPartDesc;\n'
+        '    const isCausingPartDirty = Boolean(primaryPartRow) && (effectiveCausingPartNo !== storedCausingPartNo || (primaryPartRow.desc.trim() && primaryPartRow.desc.trim() !== storedCausingPartDesc));\n'
         '    const isPartsListChanged = editablePartRows.length !== parts.length || editablePartRows.some((r, idx) => r.origIdx !== idx || r.isDirty);\n'
-        '    const hasPartPriceChanges = isCurrencyDirty || isPartsListChanged;\n'
+        '    const hasPartPriceChanges = isCurrencyDirty || isPartsListChanged || isCausingPartDirty;\n'
         '    const livePartsTotal = editablePartRows.length ? roundMoney(editablePartRows.reduce((acc, r) => acc + r.effectiveAmount, 0)) : 0;\n'
         '    const liveTotalAmount = roundMoney(livePartsTotal + portalFin.labourAmount + portalFin.mileageAmount + portalFin.otherAmount);\n'
         '    const activeSuggestions = suggestState ? getPartSuggestions(suggestState.query) : [];\n'
@@ -447,7 +492,8 @@ replacements = [
         '                    description: descVal,\n'
         '                    qty: r.effectiveQty,\n'
         '                    unitPrice: r.effectiveUnitPrice,\n'
-        '                    amount: r.effectiveAmount\n'
+        '                    amount: r.effectiveAmount,\n'
+        '                    isPrimaryCause: Boolean(r.isPrimary)\n'
         '                };\n'
         '                if (Object.prototype.hasOwnProperty.call(clone, "failure_part_no")) clone.failure_part_no = failNo;\n'
         '                if (Object.prototype.hasOwnProperty.call(clone, "replacement_part_no")) clone.replacement_part_no = repNo;\n'
@@ -464,6 +510,16 @@ replacements = [
         '                last_updated: nowIso,\n'
         '                _expected_last_updated: selectedClaim.last_updated || null\n'
         '            };\n'
+        '            if (primaryPartRow) {\n'
+        '                const nextCausingNo = primaryPartRow.failure.trim() || primaryPartRow.replace.trim();\n'
+        '                const nextCausingDesc = primaryPartRow.desc.trim();\n'
+        '                if (nextCausingNo) {\n'
+        '                    payload.causing_part_no = nextCausingNo;\n'
+        '                    if (nextCausingDesc) payload.causing_part_desc = nextCausingDesc;\n'
+        '                    const masterHit = partCatalog.find(it => it.partNoUpper === nextCausingNo.toUpperCase() && it.masterId);\n'
+        '                    payload.causing_part_id = masterHit ? masterHit.masterId : null;\n'
+        '                }\n'
+        '            }\n'
         '            if (typeof SDLG_USE_CASES !== "undefined" && SDLG_USE_CASES?.UpdateClaimRecord?.execute) {\n'
         '                await SDLG_USE_CASES.UpdateClaimRecord.execute({\n'
         '                    claimId: selectedClaim.claim_id,\n'
@@ -488,13 +544,13 @@ replacements = [
         '                } catch (_) {}\n'
         '            }\n'
         '            if (typeof onClaimUpdated === "function") {\n'
-        '                onClaimUpdated(savedRow || { ...selectedClaim, currency: claimCurrency, parts: nextParts, parts_total: livePartsTotal, total_amount: liveTotalAmount, last_updated: nowIso });\n'
+        '                onClaimUpdated(savedRow || { ...selectedClaim, ...payload });\n'
         '            }\n'
         '            setPartRowsDraft(null);\n'
         '            setCurrencyDraft("");\n'
         '            const t = new Date();\n'
         '            setPartPriceSavedAt(`${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}:${String(t.getSeconds()).padStart(2, "0")}`);\n'
-        '            if (typeof onNotify === "function") onNotify(`Daftar part & harga tersimpan ke Supabase (${nextParts.length} part | Parts Total: ${claimCurrency} ${fmt2(livePartsTotal)} | Total Claim: ${claimCurrency} ${fmt2(liveTotalAmount)})`);\n'
+        '            if (typeof onNotify === "function") onNotify(`Daftar part & Primary Cause tersimpan ke Supabase (${nextParts.length} part | Parts Total: ${claimCurrency} ${fmt2(livePartsTotal)})`);\n'
         '        } catch (e) {\n'
         '            const msg = (e?.code === "40001" || e?.code === "PT409" || e?.status === 409)\n'
         '                ? "Klaim sudah berubah di tab/user lain. Muat ulang halaman sebelum menyimpan ulang."\n'
@@ -541,7 +597,7 @@ replacements = [
         '        { key: "totalAmount", label: "Total Amount Claimed", value: fmt2(liveTotalAmount) }\n'
         '    ];',
     ),
-    # 5) Render interactive Replacement Record Details + Add/Edit/Delete + Autocomplete + Currency Switcher + Other Cost Details + footer
+    # 5) Render interactive Replacement Record Details + Primary Cause Classification + Add/Edit/Delete + Autocomplete + Currency Switcher + Other Cost Details + footer
     (
         '        React.createElement("div", { dangerouslySetInnerHTML: { __html: html } }));',
         '        React.createElement("div", { dangerouslySetInnerHTML: { __html: html } }),\n'
@@ -564,7 +620,11 @@ replacements = [
         '                        hasPartPriceChanges\n'
         '                            ? React.createElement("span", { className: "sdlg-parts-status-pill is-dirty" }, "Belum disimpan")\n'
         '                            : (partPriceSavedAt ? React.createElement("span", { className: "sdlg-parts-status-pill is-saved" }, `Tersimpan ${partPriceSavedAt}`) : null)),\n'
-        '                    React.createElement("div", { style: { fontSize: 12.5, color: "#475569" } }, `${editablePartRows.length} part. Ketik sebagian nomor/nama part untuk saran otomatis, edit Qty/harga langsung di tabel, lalu klik Simpan ke DB.`)),\n'
+        '                    React.createElement("div", { style: { fontSize: 12.5, color: "#475569" } }, `${editablePartRows.length} part. Klik label Klasifikasi untuk menandai Primary Cause (Main Part), ketik sebagian nomor/nama part untuk saran otomatis, lalu klik Simpan ke DB.`),\n'
+        '                    React.createElement("div", { className: "sdlg-causing-summary-pill" + (effectiveCausingPartNo ? "" : " is-empty") },\n'
+        '                        React.createElement("span", null, effectiveCausingPartNo ? "★ Causing Part Number (Main Part):" : "Causing Part Number (Main Part):"),\n'
+        '                        React.createElement("span", { className: "sdlg-causing-summary-code" }, effectiveCausingPartNo || "Belum ditandai"),\n'
+        '                        effectiveCausingPartNo && effectiveCausingPartDesc ? React.createElement("span", null, `— ${effectiveCausingPartDesc}`) : null)),\n'
         '                React.createElement("div", { className: "sdlg-parts-edit-actions" },\n'
         '                    React.createElement("button", { type: "button", className: "sdlg-parts-add-btn", disabled: partPriceSaving, onClick: handleAddPartRow }, "+ Tambah Part"),\n'
         '                    hasPartPriceChanges && React.createElement("button", { type: "button", className: "sdlg-parts-reset-btn", disabled: partPriceSaving, onClick: () => { setPartRowsDraft(null); setCurrencyDraft(""); setPartPriceError(""); setSuggestState(null); } }, "Reset"),\n'
@@ -574,12 +634,20 @@ replacements = [
         '                React.createElement("table", { style: { width: "100%", borderCollapse: "collapse", fontSize: 13 } },\n'
         '                    React.createElement("thead", null,\n'
         '                        React.createElement("tr", null,\n'
-        '                            ["#", "Failure Part", "Replace Part", "Description", "Qty", `Unit Price (${claimCurrency})`, "Amount", "Aksi"].map((h, hi) =>\n'
-        '                                React.createElement("th", { key: hi, style: { textAlign: hi === 4 || hi === 5 || hi === 6 ? "right" : "left", padding: 8, borderBottom: "1px solid #e2e8f0", color: "#64748b", whiteSpace: "nowrap" } }, h)))),\n'
+        '                            ["#", "Klasifikasi", "Failure Part", "Replace Part", "Description", "Qty", `Unit Price (${claimCurrency})`, "Amount", "Aksi"].map((h, hi) =>\n'
+        '                                React.createElement("th", { key: hi, style: { textAlign: hi === 5 || hi === 6 || hi === 7 ? "right" : "left", padding: 8, borderBottom: "1px solid #e2e8f0", color: "#64748b", whiteSpace: "nowrap" } }, h)))),\n'
         '                    React.createElement("tbody", null,\n'
         '                        editablePartRows.map(r =>\n'
-        '                            React.createElement("tr", { key: r.uid, className: r.isNew ? "sdlg-part-row-new" : "", "data-sdlg-part": r.copyLine },\n'
-        '                                React.createElement("td", { style: { padding: "8px", borderBottom: "1px solid #f1f5f9", color: "#64748b", fontWeight: 600 } }, r.idx + 1),\n'
+        '                            React.createElement("tr", { key: r.uid, className: (r.isPrimary ? "sdlg-part-row-primary " : "") + (r.isNew ? "sdlg-part-row-new" : ""), "data-sdlg-part": r.copyLine },\n'
+        '                                React.createElement("td", { style: { padding: "8px", borderBottom: "1px solid #f1f5f9", color: r.isPrimary ? "#b45309" : "#64748b", fontWeight: 700 } }, r.idx + 1),\n'
+        '                                React.createElement("td", { style: { padding: "8px", borderBottom: "1px solid #f1f5f9", whiteSpace: "nowrap" } },\n'
+        '                                    React.createElement("button", {\n'
+        '                                        type: "button",\n'
+        '                                        disabled: partPriceSaving,\n'
+        '                                        className: "sdlg-cause-btn " + (r.isPrimary ? "is-primary" : "is-secondary"),\n'
+        '                                        title: r.isPrimary ? "Part ini ditandai sebagai Primary Cause (Causing Part Number)" : "Klik untuk jadikan Primary Cause (Main Part)",\n'
+        '                                        onClick: () => handleSetPrimaryRow(r.uid)\n'
+        '                                    }, r.isPrimary ? "★ Primary Cause" : "Related Part")),\n'
         '                                React.createElement("td", { style: { padding: "8px", borderBottom: "1px solid #f1f5f9" } },\n'
         '                                    React.createElement("input", {\n'
         '                                        ref: el => { if (el) partInputRefs.current["fail-" + r.uid] = el; else delete partInputRefs.current["fail-" + r.uid]; },\n'
@@ -669,7 +737,7 @@ replacements = [
         '                                        }, "Hapus")))))),\n'
         '                    React.createElement("tfoot", null,\n'
         '                        React.createElement("tr", { style: { background: "#f8fafc" } },\n'
-        '                            React.createElement("td", { colSpan: 6, style: { padding: "9px 8px", textAlign: "right", fontWeight: 700, color: "#334155", borderTop: "1px solid #e2e8f0" } }, `PARTS TOTAL (${claimCurrency})`),\n'
+        '                            React.createElement("td", { colSpan: 7, style: { padding: "9px 8px", textAlign: "right", fontWeight: 700, color: "#334155", borderTop: "1px solid #e2e8f0" } }, `PARTS TOTAL (${claimCurrency})`),\n'
         '                            React.createElement("td", { style: { padding: "9px 8px", textAlign: "right", fontFamily: "var(--sdlg-font-mono)", fontWeight: 700, color: "#0f172a", borderTop: "1px solid #e2e8f0" } }, fmt2(livePartsTotal)),\n'
         '                            React.createElement("td", { style: { padding: "9px 8px", borderTop: "1px solid #e2e8f0" } }))))) \n'
         '                : React.createElement("div", { style: { color: "#64748b", fontSize: 12.5, padding: "12px 4px" } }, "Belum ada part pada klaim ini. Klik tombol + Tambah Part di atas untuk mulai menambahkan.")),\n'
