@@ -1,4 +1,4 @@
-# SESSION_STATE - 2026-12-19
+# SESSION_STATE - 2026-12-20
 
 ## Production baseline
 - Main production remains the legacy index.html -> app.html application.
@@ -6,7 +6,7 @@
 - Latest deploys: Ignore dummy WO in upload diff modal + previous currency/CSS fixes (2026-12-18).
 - Claims count: 624 total (0 with archived_at set).
 
-## Current health (2026-12-19 monitoring)
+## Current health (2026-12-20 monitoring)
 - Supabase project ACTIVE_HEALTHY.
 - Deploy workflow (static.yml) last run success (2026-12-18).
 - Backup workflow (sdlg-supabase-backup.yml) still failing on schedule (password authentication failed for user "postgres" - non-critical, known issue).
