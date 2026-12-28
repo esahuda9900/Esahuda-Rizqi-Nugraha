@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Injects full inline Sparepart Editor (Add/Edit/Delete + Primary Cause Classification
-+ Autocomplete + Price & Currency) AND interactive Report Naming Card (Smart Cause
-Analysis Extraction + SDLG Claim No. FW... editor synced to Supabase dealer_claim_no)
-on SDLG Input, connected directly to Supabase via update_sdlg_claim.
++ Autocomplete + Price & Currency), interactive Report Naming Card (Smart Cause
+Analysis Extraction + SDLG Claim No. FW... editor synced to Supabase dealer_claim_no),
+Policy Decision hydrator, WO Dummy diff sanitizer, and Mechanics master autocomplete
+(from public.mechanics) on SDLG Warranty Portal.
 """
 from pathlib import Path
 import re
@@ -92,6 +93,10 @@ replacements = [
         ".sdlg-report-inline-row{display:flex;gap:8px;align-items:center}"
         ".sdlg-report-preview{font-family:var(--sdlg-font-mono,ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace);font-size:13px;font-weight:600;line-height:1.55;color:#0f172a;word-break:break-word;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:11px 14px}"
         ".sdlg-cd-flex{display:flex!important;flex-direction:column!important}"".sdlg-cd-flex>[data-sdlg-cd=\"topbar\"]{order:1!important}"".sdlg-cd-flex>[data-sdlg-cd=\"hero\"]{order:2!important}"".sdlg-cd-flex>[data-sdlg-cd=\"status\"]{order:3!important}"".sdlg-cd-flex>[data-sdlg-cd=\"status-history\"]{order:4!important}"".sdlg-cd-flex>[data-sdlg-cd=\"rest\"]{order:5!important}""[data-sdlg-cd=\"lifecycle-dup\"]{display:none!important}"".sdlg-hist-flex{display:flex!important;flex-direction:column!important}""[data-sdlg-hist-dup=\"1\"]{display:none!important}"
+        ".sdlg-mech-badge{font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;white-space:nowrap}"
+        ".sdlg-mech-badge.is-sdlg{background:#fef3c7;color:#92400e}"
+        ".sdlg-mech-badge.is-other{background:#f1f5f9;color:#475569}"
+        ".sdlg-mech-branch{font-size:10.5px;font-weight:600;color:#2563eb;background:#eff6ff;padding:1px 6px;border-radius:999px;white-space:nowrap}"
         "</style>\n</head>",
     ),
     # 1) Pass onClaimUpdated from App() into SDLGPortalInputPage
@@ -993,7 +998,7 @@ replacements = [
         '            React.createElement("div", { style: { fontSize: 12.5, color: "#475569" } }, "Skema extended berlaku untuk unit dengan Bill of Lading Date tahun 2026 (pengiriman China -> Indonesia). Arrival Date adalah tanggal tiba unit ke yard dealer ITR."),\n'
         '            React.createElement("a", { href: "https://crm.sdlg.com/main.aspx?appid=2097e5d7-73ca-4f97-aae3-94c5e34bea39&forceUCI=1&pagetype=entityrecord&etn=new_srv_workorder", target: "_blank", rel: "noreferrer", className: "primary-btn", style: { textDecoration: "none" } }, "Buka Dealer Portal")));',
     ),
-    # 6) Inject lightweight React-safe Claim Detail dedupe & Status History ordering before </body>
+    # 6) Inject lightweight React-safe Claim Detail dedupe, Policy hydrator, WO Dummy diff guard & Mechanics autocomplete before </body>
     (
         "</body>",
         '<script id="sdlg-claim-detail-dedupe-js">(function(){'
@@ -1139,7 +1144,110 @@ replacements = [
         '})(tNodes[ti],cid);'
         '}'
         '}'
+        'initMechSuggest();'
         '}catch(_){}'
+        '}'
+        'function initMechSuggest(){'
+        'var sb=(typeof sdlgSupabase!=="undefined"&&sdlgSupabase)||(window.sdlgSupabase)||(window.__SDLG_SB__)||null;'
+        'if(!window.__SDLG_MECH_LIST__&&!window.__SDLG_MECH_LOADING__&&sb&&typeof sb.from==="function"){'
+        'window.__SDLG_MECH_LOADING__=true;'
+        'sb.from("mechanics").select("full_name,primary_brand,secondary_brand,is_sdlg_capable,branch_name").eq("is_active",true).order("full_name",{ascending:true}).limit(500).then(function(r){'
+        'window.__SDLG_MECH_LOADING__=false;'
+        'if(r&&Array.isArray(r.data))window.__SDLG_MECH_LIST__=r.data;'
+        '}).catch(function(){window.__SDLG_MECH_LOADING__=false;});'
+        '}'
+        'var inputs=document.querySelectorAll("input:not([type]),input[type=text],input[type=search]");'
+        'for(var ii=0;ii<inputs.length;ii++){'
+        'var inp=inputs[ii];'
+        'if(inp.readOnly||inp.disabled||inp.getAttribute("data-sdlg-mech-bound")==="1")continue;'
+        'var meta=((inp.id||"")+" "+(inp.name||"")+" "+(inp.placeholder||"")+" "+(inp.getAttribute("aria-label")||""));'
+        'var lblTxt="";'
+        'if(inp.id){var lb=document.querySelector("label[for=\\""+inp.id.replace(/"/g,"\\\\\\"")+"\\"]");if(lb)lblTxt=lb.textContent||"";}'
+        'if(!lblTxt&&inp.parentElement){var prevLbl=inp.parentElement.querySelector("label");if(prevLbl)lblTxt=prevLbl.textContent||"";}'
+        'if(!/technical.?personnel|mekanik|mechanic|teknisi/i.test(meta+" "+lblTxt))continue;'
+        'inp.setAttribute("data-sdlg-mech-bound","1");'
+        'inp.setAttribute("autocomplete","off");'
+        '(function(el){'
+        'var activeIdx=0,curItems=[];'
+        'function getMenu(){var m=document.getElementById("sdlg-mech-suggest-menu");if(!m){m=document.createElement("div");m.id="sdlg-mech-suggest-menu";m.className="sdlg-part-suggest-menu";m.style.display="none";document.body.appendChild(m);}return m;}'
+        'function hideMenu(){var m=document.getElementById("sdlg-mech-suggest-menu");if(m)m.style.display="none";curItems=[];}'
+        'function detectFormBranch(){'
+        'var formRoot=el.closest("form,.modal,.card,.page")||document.body;'
+        'var sels=formRoot.querySelectorAll("select,input");'
+        'for(var si=0;si<sels.length;si++){'
+        'var s=sels[si];var sm=(s.id||"")+" "+(s.name||"")+" "+(s.placeholder||"");'
+        'if(/branch|cabang/i.test(sm)&&s.value)return String(s.value).trim().toUpperCase();'
+        '}'
+        'return "";'
+        '}'
+        'function pickItem(item){'
+        'if(!item)return;'
+        'var setter=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,"value").set;'
+        'if(setter)setter.call(el,item.full_name);else el.value=item.full_name;'
+        'el.dispatchEvent(new Event("input",{bubbles:true}));'
+        'el.dispatchEvent(new Event("change",{bubbles:true}));'
+        'hideMenu();'
+        '}'
+        'function renderMenu(){'
+        'var list=window.__SDLG_MECH_LIST__||[];'
+        'if(!list.length){hideMenu();return;}'
+        'var q=String(el.value||"").trim().toLowerCase();'
+        'var brHint=detectFormBranch();'
+        'var scored=[];'
+        'for(var i=0;i<list.length;i++){'
+        'var it=list[i];var nm=String(it.full_name||"");var nml=nm.toLowerCase();var br=String(it.branch_name||"").toUpperCase();'
+        'var score=0;'
+        'if(!q){score=10;}'
+        'else if(nml===q){score=100;}'
+        'else if(nml.indexOf(q)===0){score=80;}'
+        'else if(nml.indexOf(q)!==-1){score=60;}'
+        'else if(br.toLowerCase().indexOf(q)!==-1){score=40;}'
+        'if(score>0){'
+        'if(brHint&&br===brHint)score+=25;'
+        'if(it.is_sdlg_capable)score+=10;'
+        'scored.push({item:it,score:score});'
+        '}'
+        '}'
+        'scored.sort(function(a,b){return b.score-a.score||a.item.full_name.localeCompare(b.item.full_name);});'
+        'curItems=scored.slice(0,10).map(function(x){return x.item;});'
+        'if(!curItems.length){hideMenu();return;}'
+        'if(activeIdx>=curItems.length)activeIdx=0;'
+        'var menu=getMenu();'
+        'var rect=el.getBoundingClientRect();'
+        'var w=Math.max(rect.width,300);'
+        'var left=Math.min(rect.left,Math.max(8,window.innerWidth-w-12));'
+        'var top=(window.innerHeight-rect.bottom<220&&rect.top>240)?Math.max(8,rect.top-224):(rect.bottom+4);'
+        'menu.style.top=top+"px";menu.style.left=left+"px";menu.style.width=w+"px";menu.style.display="block";'
+        'menu.innerHTML="";'
+        'for(var ci=0;ci<curItems.length;ci++){'
+        '(function(idx,item){'
+        'var btn=document.createElement("button");btn.type="button";btn.className="sdlg-part-suggest-item"+(idx===activeIdx?" is-active":"");'
+        'var topDiv=document.createElement("div");topDiv.className="sdlg-part-suggest-top";'
+        'var spName=document.createElement("span");spName.style.fontWeight="700";spName.style.fontSize="12px";spName.textContent=item.full_name;'
+        'var spBr=document.createElement("span");spBr.className="sdlg-mech-branch";spBr.textContent=item.branch_name;'
+        'topDiv.appendChild(spName);topDiv.appendChild(spBr);'
+        'var subDiv=document.createElement("div");subDiv.style.display="flex";subDiv.style.gap="5px";subDiv.style.marginTop="2px";'
+        'var b1=document.createElement("span");b1.className="sdlg-mech-badge "+(String(item.primary_brand).toUpperCase()==="SDLG"?"is-sdlg":"is-other");b1.textContent="Primary: "+item.primary_brand;'
+        'subDiv.appendChild(b1);'
+        'if(item.secondary_brand){var b2=document.createElement("span");b2.className="sdlg-mech-badge "+(String(item.secondary_brand).toUpperCase()==="SDLG"?"is-sdlg":"is-other");b2.textContent="2nd: "+item.secondary_brand;subDiv.appendChild(b2);}'
+        'btn.appendChild(topDiv);btn.appendChild(subDiv);'
+        'btn.addEventListener("mousedown",function(ev){ev.preventDefault();pickItem(item);});'
+        'menu.appendChild(btn);'
+        '})(ci,curItems[ci]);'
+        '}'
+        '}'
+        'el.addEventListener("focus",function(){activeIdx=0;renderMenu();});'
+        'el.addEventListener("input",function(){activeIdx=0;renderMenu();});'
+        'el.addEventListener("blur",function(){setTimeout(hideMenu,160);});'
+        'el.addEventListener("keydown",function(ev){'
+        'if(!curItems.length)return;'
+        'if(ev.key==="ArrowDown"){ev.preventDefault();activeIdx=(activeIdx+1)%curItems.length;renderMenu();}'
+        'else if(ev.key==="ArrowUp"){ev.preventDefault();activeIdx=(activeIdx-1+curItems.length)%curItems.length;renderMenu();}'
+        'else if(ev.key==="Enter"){ev.preventDefault();pickItem(curItems[activeIdx]||curItems[0]);}'
+        'else if(ev.key==="Escape"){hideMenu();}'
+        '});'
+        '})(inp);'
+        '}'
         '}'
         'var rafId=0;'
         'function schedule(){if(rafId)return;rafId=requestAnimationFrame(function(){rafId=0;run();});}'
