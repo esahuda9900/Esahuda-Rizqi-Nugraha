@@ -1,7 +1,0 @@
-{
-  "mcpServers": {
-    "supabase": {
-      "enabled": false
-    }
-  }
-}
